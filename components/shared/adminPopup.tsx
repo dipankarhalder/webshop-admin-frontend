@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { HiOutlineXCircle } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { XCircle } from "@/ui/wsIcons";
 
 interface AdminPopupProps {
   width?: string;
@@ -23,7 +24,7 @@ export default function AdminPopup({
       <div className="adminPopupMainCover" style={{ width: width }}>
         {!disableClose && (
           <span className="adminPopupCloseBtn" onClick={() => closePopup?.()}>
-            <HiOutlineXCircle />
+            <WsIcon icon={XCircle} />
           </span>
         )}
         <h3 className="adminPopupHeading" style={{ textAlign: headingAlign }}>

@@ -7,29 +7,33 @@ import {
 	getPaginationRowModel,
 	flexRender,
 } from "@tanstack/react-table";
-import {
-	HiSearch,
-	HiChevronUp,
-	HiChevronDown,
-	HiChevronLeft,
-	HiChevronRight,
-} from "react-icons/hi";
+import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-table";
+import { Search, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "@/ui/wsIcons";
+import { WsIcon, Button } from "@/ui";
 
-export default function TanStackDataTable({
-	data = [],
-	columns = [],
+export interface TanStackDataTableProps<TRecord extends object> {
+	data: TRecord[];
+	columns: ColumnDef<TRecord>[];
+	searchPlaceholder?: string;
+	emptyMessage?: string;
+	initialPageSize?: number;
+}
+
+export default function TanStackDataTable<TRecord extends object>({
+	data,
+	columns,
 	searchPlaceholder = "Search...",
 	emptyMessage = "No records found",
 	initialPageSize = 10,
-}) {
-	const [sorting, setSorting] = useState([]);
+}: TanStackDataTableProps<TRecord>) {
+	const [sorting, setSorting] = useState<SortingState>([]);
 	const [globalFilter, setGlobalFilter] = useState("");
-	const [pagination, setPagination] = useState({
+	const [pagination, setPagination] = useState<PaginationState>({
 		pageIndex: 0,
 		pageSize: initialPageSize,
 	});
 
-	const table = useReactTable({
+	const table = useReactTable<TRecord>({
 		data,
 		columns,
 		state: {
@@ -53,10 +57,10 @@ export default function TanStackDataTable({
 		<div className="tanstackTableWrap">
 			<div className="tanstackToolbar">
 				<div className="tanstackSearchBox">
-					<HiSearch className="tanstackSearchIcon" />
+					<WsIcon icon={Search} className="tanstackSearchIcon" />
 					<input
 						type="text"
-						value={globalFilter ?? ""}
+						value={globalFilter}
 						onChange={(e) => setGlobalFilter(e.target.value)}
 						placeholder={searchPlaceholder}
 					/>
@@ -104,9 +108,9 @@ export default function TanStackDataTable({
 												{canSort && (
 													<span className="tanstackSortIcon">
 														{sorted === "asc" ? (
-															<HiChevronUp />
+															<WsIcon icon={ChevronUp} />
 														) : sorted === "desc" ? (
-															<HiChevronDown />
+															<WsIcon icon={ChevronDown} />
 														) : null}
 													</span>
 												)}
@@ -144,25 +148,25 @@ export default function TanStackDataTable({
 
 			{pageCount > 1 && (
 				<div className="tanstackPagination">
-					<button
-						type="button"
+					<Button
+						variant="secondary"
 						className="tanstackPageBtn"
 						onClick={() => table.previousPage()}
 						disabled={!table.getCanPreviousPage()}
 					>
-						<HiChevronLeft /> Prev
-					</button>
+						<WsIcon icon={ChevronLeft} /> Prev
+					</Button>
 					<span className="tanstackPageInfo">
 						Page {table.getState().pagination.pageIndex + 1} of {pageCount}
 					</span>
-					<button
-						type="button"
+					<Button
+						variant="secondary"
 						className="tanstackPageBtn"
 						onClick={() => table.nextPage()}
 						disabled={!table.getCanNextPage()}
 					>
-						Next <HiChevronRight />
-					</button>
+						Next <WsIcon icon={ChevronRight} />
+					</Button>
 				</div>
 			)}
 		</div>

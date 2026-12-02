@@ -1,5 +1,5 @@
 import Router from "next/router";
-import { useToast } from "@/useHooks/useToast";
+import { useToast } from "@/hooks/useToast";
 import { GAMES } from "@/config/coreRoute";
 import { useState, createContext } from "react";
 import {

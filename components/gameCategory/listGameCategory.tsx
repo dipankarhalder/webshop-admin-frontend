@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { useContext, useRef, useState } from "react";
-import { useOnClickOutside } from "@/useHooks/useOnClickOutside";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { AttributeAdminContext } from "@/admin/attributeAdminContext";
 
-import {
-    HiDotsHorizontal,
-    HiOutlineExternalLink,
-    HiPencil
-} from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { DotsHorizontal, ExternalLink, Pencil } from "@/ui/wsIcons";
 
 export default function ListGameCategory() {
     const dropRef = useRef(null);
@@ -38,14 +35,14 @@ export default function ListGameCategory() {
                                 onClick={() => selectIdFromList(idx)}
                             >
                                 <span>
-                                    <HiDotsHorizontal />
+                                    <WsIcon icon={DotsHorizontal} />
                                 </span>
                             </div>
                             {selectId === idx && (
                                 <div className="actionBtns" ref={dropRef}>
                                     <ul>
                                         <li>
-                                            <HiPencil /> Edit Item
+                                            <WsIcon icon={Pencil} /> Edit Item
                                         </li>
                                     </ul>
                                 </div>

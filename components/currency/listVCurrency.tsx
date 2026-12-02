@@ -1,11 +1,5 @@
-import {
-	HiDotsHorizontal,
-	HiPencil,
-	HiOutlineExternalLink,
-	HiChevronDown,
-	HiChevronUp,
-	HiOutlineDuplicate,
-} from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { DotsHorizontal, Pencil, ExternalLink, ChevronDown, ChevronUp, Duplicate } from "@/ui/wsIcons";
 import { VIEWCURRENCIES, EDITCURRENCY, DUPCURRENCY } from "@/config/coreRoute";
 import Link from "next/link";
 
@@ -26,17 +20,17 @@ export default function ListVCurrency({
 			<div className="appTableHeader">
 				<div className="tableGameName" onClick={() => filterByName("ascending")}>
 					Name
-					{/* {sortName === "ascending" ? <HiChevronDown /> : <HiChevronUp />} */}
+					{/* {sortName === "ascending" ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />} */}
 				</div>
 				<div className="tablesku" onClick={() => filterBySku("ascSku")}>
 					SKU
-					{/* {sortSku === "ascSku" ? <HiChevronDown /> : <HiChevronUp />} */}
+					{/* {sortSku === "ascSku" ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />} */}
 				</div>
 				<div className="tabletype">Type</div>
 				<div className="tableprice">Price</div>
 				<div className="tableStatus" onClick={() => filterByStatus("active")}>
 					Status
-					{/* {sortStatus === "active" ? <HiChevronDown /> : <HiChevronUp />} */}
+					{/* {sortStatus === "active" ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />} */}
 				</div>
 			</div>
 			<div className="appTableBody">
@@ -61,7 +55,7 @@ export default function ListVCurrency({
 							<p>Active</p>
 							<div className="listHoverItem" onClick={() => selectIdFromList(idx)}>
 								<span>
-									<HiDotsHorizontal />
+									<WsIcon icon={DotsHorizontal} />
 								</span>
 							</div>
 							{/* {selectId === idx && (
@@ -69,7 +63,7 @@ export default function ListVCurrency({
 									<ul>
 										<li>
 											<Link href={`${VIEWCURRENCIES}/${item.sku}`}>
-												<HiOutlineExternalLink /> View Item
+												<WsIcon icon={ExternalLink} /> View Item
 											</Link>
 										</li>
 										<li>
@@ -79,7 +73,7 @@ export default function ListVCurrency({
 													query: { data: JSON.stringify(item) },
 												}}
 											>
-												<HiPencil /> Edit Item
+												<WsIcon icon={Pencil} /> Edit Item
 											</Link>
 										</li>
 										<li>
@@ -89,7 +83,7 @@ export default function ListVCurrency({
 													query: { data: JSON.stringify(item) },
 												}}
 											>
-												<HiOutlineDuplicate /> Duplicate
+												<WsIcon icon={Duplicate} /> Duplicate
 											</Link>
 										</li>
 									</ul>

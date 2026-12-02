@@ -1,5 +1,6 @@
 import AdminPopup from "@/shared/adminPopup";
-import { HiOutlineBadgeCheck } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { BadgeCheck } from "@/ui/wsIcons";
 
 export default function AddItemPop() {
     return (
@@ -9,7 +10,7 @@ export default function AddItemPop() {
             disableClose={true}
         >
             <div className="appSuccessPopupForAdd">
-                <span><HiOutlineBadgeCheck /></span>
+                <span><WsIcon icon={BadgeCheck} /></span>
                 <h2>Great!</h2>
                 <p>Your data has been successfully saved.</p>
             </div>

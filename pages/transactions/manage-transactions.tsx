@@ -1,31 +1,25 @@
 import moment from "moment";
-import { useEffect, useMemo, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { HiPlus } from "react-icons/hi";
-import { redirectToLogin, ensureGameId } from "@/config/coreFunc";
+import { useMemo } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import CrudManagePage from "@/shared/CrudManagePage";
+import { RowActionButtons } from "@/shared/CrudActionModals";
+import { StatusBadge } from "@/ui";
+import { useCrudModule } from "@/hooks/useCrudModule";
+import { ensureGameId } from "@/config/coreFunc";
 import { get_all_transactions, update_transaction_status } from "@/actions/transaction";
 import { soft_delete_transaction_item, delete_transaction_item } from "@/actions/crud";
 import { axiosmaininst } from "../../services/coreConfig";
 import { createOrder } from "../../services/endPoints";
-import AdminLayout from "@/layout/adminLayout";
-import AdminLoading from "@/shared/adminLoading";
-import TanStackDataTable from "@/shared/TanStackDataTable";
-import {
-	RowActionButtons,
-	ViewDetailsModal,
-	EditRecordModal,
-	CreateRecordModal,
-	ConfirmActionModal,
-} from "@/shared/CrudActionModals";
+import type { CrudField, TransactionRecord } from "@/types";
 
-const TXN_CREATE_FIELDS = [
+const TXN_CREATE_FIELDS: CrudField[] = [
 	{ name: "user_id", label: "User ID / Email", required: true, placeholder: "player@webshop.com" },
 	{ name: "item_sku", label: "Item / Bundle SKU", required: true, placeholder: "sword_01" },
 	{ name: "amount", label: "Amount", type: "number", required: true, defaultValue: "10" },
 	{ name: "currency", label: "Currency", defaultValue: "USD" },
 ];
 
-const TXN_EDIT_FIELDS = [
+const TXN_EDIT_FIELDS: CrudField[] = [
 	{
 		name: "status",
 		label: "Transaction Status",
@@ -41,80 +35,36 @@ const TXN_EDIT_FIELDS = [
 ];
 
 export default function ManageTransactions() {
-	const queryClient = useQueryClient();
-	const [createOpen, setCreateOpen] = useState(false);
-	const [viewRecord, setViewRecord] = useState(null);
-	const [editRecord, setEditRecord] = useState(null);
-	const [confirmAction, setConfirmAction] = useState(null);
-
-	useEffect(() => {
-		redirectToLogin();
-	}, []);
-
-	const { data: transactionList = [], isLoading } = useQuery({
+	const crud = useCrudModule<TransactionRecord>({
 		queryKey: ["transactions"],
-		queryFn: async () => {
+		fetchItems: async () => {
 			const res = await get_all_transactions();
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load transactions");
 			return res.data?.data || [];
 		},
-	});
-
-	const createMutation = useMutation({
-		mutationFn: async (values: Record<string, any>) => {
+		createItem: async (values) => {
 			const gameId = await ensureGameId();
-			if (!gameId) {
-				throw new Error("No game found. Please create or select a game first.");
-			}
-			const res = await axiosmaininst.post(createOrder, {
+			if (!gameId) throw new Error("No game found. Please create or select a game first.");
+			return axiosmaininst.post(createOrder, {
 				game_xsolla_id: gameId,
 				...values,
 				amount: Number(values.amount || 0),
 			});
-			if (res?.status !== 201 && res?.status !== 200) {
-				throw new Error(res?.data?.message || "Failed to create order.");
-			}
-			return res;
 		},
-		onSuccess: () => {
-			setCreateOpen(false);
-			queryClient.invalidateQueries({ queryKey: ["transactions"] });
-		},
+		editItem: (values, record) =>
+			update_transaction_status({ order_id: record.order_id, status: values.status }),
+		softDeleteItem: (record) => soft_delete_transaction_item(record.order_id),
+		deleteItem: (record) => delete_transaction_item(record.order_id),
 	});
 
-	const editMutation = useMutation({
-		mutationFn: ({ values, record }: { values: Record<string, any>; record: any }) =>
-			update_transaction_status({
-				order_id: record.order_id,
-				status: values.status,
-			}),
-		onSuccess: () => {
-			setEditRecord(null);
-			queryClient.invalidateQueries({ queryKey: ["transactions"] });
-		},
-	});
-
-	const softDeleteMutation = useMutation({
-		mutationFn: (record: any) => soft_delete_transaction_item(record.order_id),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["transactions"] }),
-	});
-
-	const deleteMutation = useMutation({
-		mutationFn: (record: any) => delete_transaction_item(record.order_id),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["transactions"] }),
-	});
-
-	const columns = useMemo(
+	const columns = useMemo<ColumnDef<TransactionRecord>[]>(
 		() => [
 			{
 				accessorKey: "order_id",
 				header: "Order ID",
 				cell: ({ row }) => <b>{row.original.order_id}</b>,
 			},
-			{
-				accessorKey: "item_sku",
-				header: "Item SKU",
-			},
+			{ accessorKey: "item_sku", header: "Item SKU" },
 			{
 				id: "amountDisplay",
 				header: "Amount",
@@ -123,7 +73,8 @@ export default function ManageTransactions() {
 			{
 				accessorKey: "createdAt",
 				header: "Date",
-				cell: ({ getValue }) => (getValue() ? moment(getValue()).format("YYYY-MM-DD HH:mm") : "-"),
+				cell: ({ row }) =>
+					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD HH:mm") : "-",
 			},
 			{
 				id: "status",
@@ -133,95 +84,38 @@ export default function ManageTransactions() {
 				cell: ({ row }) => {
 					const item = row.original;
 					return (
-						<div className={item.status === "completed" ? "tableStatus active" : "tableStatus"}>
-							<p>{item.status}</p>
+						<StatusBadge label={item.status || "pending"} active={item.status === "completed"}>
 							<RowActionButtons
-								onView={() => setViewRecord(item)}
-								onEdit={() => setEditRecord(item)}
+								onView={() => crud.setViewRecord(item)}
+								onEdit={() => crud.setEditRecord(item)}
 								onSoftDelete={() =>
-									setConfirmAction({
-										title: "Soft Delete Transaction",
-										message: `Are you sure you want to soft delete (mark refunded) order "${item.order_id}"?`,
-										confirmLabel: "Mark Refunded",
-										danger: false,
-										onConfirm: () => softDeleteMutation.mutateAsync(item),
-									})
+									crud.requestSoftDelete(item, item.order_id, "Soft Delete Transaction", "Mark Refunded")
 								}
-								onDelete={() =>
-									setConfirmAction({
-										title: "Delete Transaction Permanently",
-										message: `Permanently delete order "${item.order_id}"? This action cannot be undone.`,
-										confirmLabel: "Delete",
-										danger: true,
-										onConfirm: () => deleteMutation.mutateAsync(item),
-									})
-								}
+								onDelete={() => crud.requestDelete(item, item.order_id, "Delete Transaction Permanently")}
 							/>
-						</div>
+						</StatusBadge>
 					);
 				},
 			},
 		],
-		[softDeleteMutation, deleteMutation]
+		[crud]
 	);
 
 	return (
-		<AdminLayout
-			layoutProps={{
-				title: "Manage Transactions",
-				description: "Manage Transactions",
-			}}
-		>
-			<div className="allPageCover">
-				<div className="pageHeading">
-					<div className="appPageHeadingLeft">
-						<h2>
-							Manage Transactions{" "}
-							<b>{!isLoading && `${transactionList.length} items`}</b>
-						</h2>
-						<div className="appBradecum">... / Transactions / Manage Transactions</div>
-					</div>
-					<button type="button" className="crudCreateBtn" onClick={() => setCreateOpen(true)}>
-						<HiPlus /> Create Order
-					</button>
-				</div>
-				<div className="pageBody">
-					{!isLoading ? (
-						<TanStackDataTable
-							data={transactionList}
-							columns={columns}
-							searchPlaceholder="Search transactions by order ID or SKU..."
-							emptyMessage="No transactions found"
-						/>
-					) : (
-						<AdminLoading />
-					)}
-				</div>
-			</div>
-			<CreateRecordModal
-				title="Create Transaction Order"
-				open={createOpen}
-				fields={TXN_CREATE_FIELDS}
-				onCreate={(values) => createMutation.mutateAsync(values)}
-				onClose={() => setCreateOpen(false)}
-			/>
-			<ViewDetailsModal title="Transaction Details" record={viewRecord} onClose={() => setViewRecord(null)} />
-			<EditRecordModal
-				title="Edit Transaction Status"
-				record={editRecord}
-				fields={TXN_EDIT_FIELDS}
-				onSave={(values, record) => editMutation.mutateAsync({ values, record })}
-				onClose={() => setEditRecord(null)}
-			/>
-			<ConfirmActionModal
-				open={Boolean(confirmAction)}
-				title={confirmAction?.title}
-				message={confirmAction?.message}
-				confirmLabel={confirmAction?.confirmLabel}
-				danger={confirmAction?.danger}
-				onConfirm={confirmAction?.onConfirm}
-				onClose={() => setConfirmAction(null)}
-			/>
-		</AdminLayout>
+		<CrudManagePage<TransactionRecord>
+			layoutTitle="Manage Transactions"
+			headingTitle="Manage Transactions"
+			breadcrumb="... / Transactions / Manage Transactions"
+			createButtonLabel="Create Order"
+			createModalTitle="Create Transaction Order"
+			viewModalTitle="Transaction Details"
+			editModalTitle="Edit Transaction Status"
+			searchPlaceholder="Search transactions by order ID or SKU..."
+			emptyMessage="No transactions found"
+			createFields={TXN_CREATE_FIELDS}
+			editFields={TXN_EDIT_FIELDS}
+			columns={columns}
+			crud={crud}
+		/>
 	);
 }

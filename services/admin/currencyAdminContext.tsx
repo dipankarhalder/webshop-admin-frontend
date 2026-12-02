@@ -1,5 +1,5 @@
 import { useState, createContext } from "react";
-import { useToast } from "@/useHooks/useToast";
+import { useToast } from "@/hooks/useToast";
 import { CURRENCIES } from "@/config/coreRoute";
 import { openPopupSuccess, getGameId } from "@/config/coreFunc";
 import {

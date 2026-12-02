@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { HiChevronDown } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { ChevronDown } from "@/ui/wsIcons";
 
 interface CurrencySelectProps {
   data?: string[];
@@ -30,7 +31,7 @@ export default function CurrencySelect({
           <p>{selValue ? selValue : initItem}</p>
         </div>
         <span onClick={() => toggleDropDownList()}>
-          <HiChevronDown />
+          <WsIcon icon={ChevronDown} />
         </span>
       </div>
       {openDrop && (

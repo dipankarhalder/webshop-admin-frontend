@@ -2,7 +2,13 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import AdminPopup from "@/shared/adminPopup";
 import { GlobalCategoryContext } from "@/admin/globalcatAdminContext";
-import { HiOutlineTrash, HiOutlinePlusCircle, HiOutlineRefresh } from "react-icons/hi";
+import { useDynamicFieldArray } from "@/hooks/useDynamicFieldArray";
+import { WsIcon } from "@/ui";
+import { Trash, PlusCircle, Refresh } from "@/ui/wsIcons";
+
+interface CategoryValueRow {
+    valItm: string;
+}
 
 export default function AddGcatValue() {
     const fetchRef = useRef(false);
@@ -18,25 +24,16 @@ export default function AddGcatValue() {
 
     const [selCategoryValue, setSelCategoryValue] = useState("");
     const [formError, setFormError] = useState("");
-    const handleCategoryChange = (e) => {
+    const {
+        items: catValueItems,
+        addRow,
+        removeRow,
+        updateRowField,
+    } = useDynamicFieldArray<CategoryValueRow>([{ valItm: "" }]);
+
+    const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         setSelCategoryValue(e.target.value);
         setFormError("");
-    };
-
-    const [catValueItems, setCatValueItems] = useState([{ valItm: "" }]);
-    const addNewRow = () => {
-        setCatValueItems([...catValueItems, { valItm: "" }]);
-    };
-    const rowHandleChange = (i, e) => {
-        let catRowItem = [...catValueItems];
-        catRowItem[i][e.target.name] = e.target.value;
-        setCatValueItems(catRowItem);
-        setFormError("");
-    };
-    const removeRow = i => {
-        let removeItemList = [...catValueItems];
-        removeItemList.splice(i, 1);
-        setCatValueItems(removeItemList);
     };
 
     useEffect(() => {
@@ -77,10 +74,10 @@ export default function AddGcatValue() {
                             <select
                                 name="categories"
                                 value={selCategoryValue}
-                                onChange={e => handleCategoryChange(e)}
+                                onChange={handleCategoryChange}
                             >
                                 <option value="">Select Category</option>
-                                {(categoryItems || []).map(item => (
+                                {(categoryItems || []).map((item: { category_id: string; category_name: string }) => (
                                     <option key={item.category_id} value={item.category_id}>
                                         {item.category_name}
                                     </option>
@@ -92,8 +89,8 @@ export default function AddGcatValue() {
                 <div className="appRowValue">
                     <span>Values</span>
                     <div className="addValuesItem">
-                        <span className="appAddCatItem" onClick={() => addNewRow()}>
-                            <HiOutlinePlusCircle />
+                        <span className="appAddCatItem" onClick={() => addRow({ valItm: "" })}>
+                            <WsIcon icon={PlusCircle} />
                         </span>
                         {catValueItems.map((element, index) => (
                             <div className="appCatItem" key={index}>
@@ -101,11 +98,14 @@ export default function AddGcatValue() {
                                     type="text"
                                     name="valItm"
                                     value={element.valItm}
-                                    onChange={e => rowHandleChange(index, e)}
+                                    onChange={(e) => {
+                                        updateRowField(index, "valItm", e.target.value);
+                                        setFormError("");
+                                    }}
                                 />
                                 {index ? (
                                     <span className="appRemoveCatItem" onClick={() => removeRow(index)}>
-                                        <HiOutlineTrash />
+                                        <WsIcon icon={Trash} />
                                     </span>
                                 ) : ""}
                             </div>
@@ -115,10 +115,10 @@ export default function AddGcatValue() {
                 {formError && <p className="errorMsg" style={{ marginBottom: "10px" }}>{formError}</p>}
                 {isBtnAdded ? (
                     <div className="waitBtn">
-                        <HiOutlineRefresh /> Please wait...
+                        <WsIcon icon={Refresh} /> Please wait...
                     </div>
                 ) : (
-                    <button type="button" className="authBtn" onClick={() => finalSaveItem()}>
+                    <button type="button" className="authBtn" onClick={finalSaveItem}>
                         Save
                     </button>
                 )}

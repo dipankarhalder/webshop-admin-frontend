@@ -1,4 +1,5 @@
-import { HiPlusSm } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { PlusSm } from "@/ui/wsIcons";
 import { useContext } from "react";
 import { AttributeAdminContext } from "@/admin/attributeAdminContext";
 
@@ -18,10 +19,10 @@ export default function HeaderGCategory() {
             <div className="appFilterTableItem">
 
                 <span className="appDownloadBtn" onClick={() => toggleGameCategoryPopup()}>
-                    <HiPlusSm /> <p>Add Game Category</p>
+                    <WsIcon icon={PlusSm} /> <p>Add Game Category</p>
                 </span>
                 <div className="appAddUserBtn" onClick={() => toggleOpenGameAttr()}>
-                    <HiPlusSm /> <p>Add Game Category Value</p>
+                    <WsIcon icon={PlusSm} /> <p>Add Game Category Value</p>
                 </div>
             </div>
         </div>
