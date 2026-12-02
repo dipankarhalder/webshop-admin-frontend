@@ -7,7 +7,11 @@ import { StatusBadge } from "@/ui";
 import { getAdminLayout } from "@/layout/adminLayout";
 import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
-import { get_all_items_data, update_virtual_item } from "@/actions/items";
+import {
+	get_all_items_data,
+	get_single_item,
+	update_virtual_item,
+} from "@/actions/items";
 import { soft_delete_virtual_item, delete_virtual_item } from "@/actions/crud";
 import { extractPaginationMeta, fetchAllPaginated } from "@/actions/pagination";
 import { formatDate } from "../../utils/formatDate";
@@ -60,6 +64,13 @@ const ManageItems: NextPageWithLayout = () => {
 		queryKey,
 		enabled: !isResolving,
 		fetchPage,
+		fetchDetails: async (record) => {
+			const res = await get_single_item({
+				game_xsolla_id: record.game_xsolla_id || gameId,
+				item_sku: record.virtual_item_sku,
+			});
+			return res?.status === 200 ? res.data?.data || null : null;
+		},
 		editItem: (values, record) =>
 			update_virtual_item({ virtual_item_sku: record.virtual_item_sku, ...values }),
 		softDeleteItem: (record) => soft_delete_virtual_item(record.virtual_item_sku),

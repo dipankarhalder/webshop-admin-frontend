@@ -5,7 +5,7 @@ import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCreateFormSubmission } from "@/hooks/useCreateFormSubmission";
 import { replaceString } from "@/config/coreFunc";
-import { add_virtual_item } from "@/actions/items";
+import { add_virtual_item, delete_item_image, upload_item_image } from "@/actions/items";
 import { Toast } from "@/shared/toast";
 import { LISTITEMS } from "@/config/coreRoute";
 import { getAdminLayout } from "@/layout/adminLayout";
@@ -14,6 +14,7 @@ import FormStoreStatus from "@/shared/formStoreStatus";
 import FormSharedAttribute from "@/shared/formSharedAttribute";
 import AddItemPop from "@/shared/addItemPop";
 import AddConfirmPop from "@/shared/addConfirmPop";
+import MediaImageUploadField from "@/shared/MediaImageUploadField";
 import type { NextPageWithLayout } from "@/types";
 
 const AddItems: NextPageWithLayout = () => {
@@ -48,6 +49,7 @@ const AddItems: NextPageWithLayout = () => {
 	const [priceSts, setPriceSts] = useState(false);
 	const [realCurrencyItems, setRealCurrencyItems] = useState([]);
 	const [virtualCurrencyItems, setVirtualCurrencyItems] = useState([]);
+	const [imageUrl, setImageUrl] = useState("");
 	const [saveFinalPayload, setSaveFinalPayload] = useState(null);
 	const [btnValid, setBtnValid] = useState(false);
 
@@ -77,7 +79,7 @@ const AddItems: NextPageWithLayout = () => {
 			virtual_item_status: true,
 			is_show_in_store: isAvalStore,
 			is_free: priceSts,
-			image_url: "",
+			image_url: imageUrl,
 			prices: realCurrencyItems,
 			vc_prices: virtualCurrencyItems,
 			attributes: attrItems.map((attr) => ({
@@ -115,10 +117,14 @@ const AddItems: NextPageWithLayout = () => {
 								</div>
 								<div className="formBody">
 									<div className="sectionFormItems">
-										<label>
-											<span>Upload Image</span>
-											<input type="file" />
-										</label>
+										<MediaImageUploadField
+											label="Upload Image"
+											fieldName="item_image"
+											value={imageUrl}
+											onChange={setImageUrl}
+											uploadImage={upload_item_image}
+											deleteImage={delete_item_image}
+										/>
 										<label>
 											<span>Item SKU</span>
 											<input

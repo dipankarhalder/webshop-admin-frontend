@@ -7,7 +7,11 @@ import { StatusBadge } from "@/ui";
 import { getAdminLayout } from "@/layout/adminLayout";
 import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
-import { get_all_bundle_items, update_bundle_item } from "@/actions/bundle";
+import {
+	get_all_bundle_items,
+	get_bundle_details,
+	update_bundle_item,
+} from "@/actions/bundle";
 import { soft_delete_bundle_item, delete_bundle_item } from "@/actions/crud";
 import { extractPaginationMeta, fetchAllPaginated } from "@/actions/pagination";
 import { formatDate } from "../../utils/formatDate";
@@ -60,6 +64,13 @@ const ManageBundles: NextPageWithLayout = () => {
 		queryKey,
 		enabled: !isResolving,
 		fetchPage,
+		fetchDetails: async (record) => {
+			const res = await get_bundle_details(
+				record.bundle_sku,
+				record.game_xsolla_id || gameId || undefined
+			);
+			return res?.status === 200 ? res.data?.data || null : null;
+		},
 		editItem: (values, record) =>
 			update_bundle_item({
 				game_xsolla_id: record.game_xsolla_id,

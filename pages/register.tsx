@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Router from "next/router";
 import { useForm } from "react-hook-form";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { ADMIN, ADMINLOGIN } from "@/config/coreRoute";
 import { auth_bootstrap_status } from "@/actions/auth";
@@ -12,7 +12,14 @@ import { refreshMemoryAccessToken } from "../services/coreConfig";
 import { Toast } from "@/shared/toast";
 import AdminLoading from "@/shared/adminLoading";
 import { AuthAdminContext } from "@/admin/authAdminContext";
-import { COUNTRY_LIST, CountrySelect, PageHeading, PasswordInput, WsIcon } from "@/ui";
+import {
+	COUNTRY_LIST,
+	CountrySelect,
+	PageHeading,
+	PasswordInput,
+	WsIcon,
+	detectBrowserCountry,
+} from "@/ui";
 import { Refresh } from "@/ui/wsIcons";
 import mainLogo from "@/images/logo.png";
 import AuthLayout from "@/layout/authLayout";
@@ -42,9 +49,16 @@ export default function Register() {
 	const { isRegistering, handle_signup, toastMessage, toastOpen, closeToast } =
 		useContext(AuthAdminContext);
 	const [selectedCountry, setSelectedCountry] = useState<CountryOption>(COUNTRY_LIST[0]);
+	const userSelectedCountryRef = useRef(false);
 	const [checkingAccess, setCheckingAccess] = useState(true);
 	const [isInternalAdminMode, setIsInternalAdminMode] = useState(false);
 	const [createdMessage, setCreatedMessage] = useState("");
+	const [inputsUnlocked, setInputsUnlocked] = useState(false);
+
+	useEffect(() => {
+		if (userSelectedCountryRef.current) return;
+		setSelectedCountry(detectBrowserCountry(COUNTRY_LIST));
+	}, []);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -82,6 +96,13 @@ export default function Register() {
 		formState: { errors },
 	} = useForm<RegisterFormValues>({
 		resolver: yupResolver(schema),
+		defaultValues: {
+			first_name: "",
+			last_name: "",
+			email: "",
+			password: "",
+			phone: "",
+		},
 	});
 
 	const onSubmit = async (data: RegisterFormValues) => {
@@ -110,12 +131,13 @@ export default function Register() {
 	}
 
 	const formFields = (
-		<form onSubmit={handleSubmit(onSubmit)}>
+		<form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
 			<div className="nameFieldsGrid">
 				<div className="fieldItem">
 					<input
 						{...register("first_name")}
 						placeholder="First Name"
+						autoComplete="off"
 						className={errors.first_name ? "errorField" : ""}
 					/>
 					{errors.first_name && (
@@ -126,6 +148,7 @@ export default function Register() {
 					<input
 						{...register("last_name")}
 						placeholder="Last Name"
+						autoComplete="off"
 						className={errors.last_name ? "errorField" : ""}
 					/>
 					{errors.last_name && (
@@ -137,7 +160,12 @@ export default function Register() {
 			<div className="fieldItem">
 				<input
 					{...register("email")}
+					type="email"
 					placeholder="Enter email"
+					autoComplete="off"
+					readOnly={!inputsUnlocked}
+					onFocus={() => setInputsUnlocked(true)}
+					onMouseDown={() => setInputsUnlocked(true)}
 					className={errors.email ? "errorField" : ""}
 				/>
 				{errors.email && (
@@ -148,6 +176,10 @@ export default function Register() {
 			<PasswordInput
 				{...register("password")}
 				placeholder="Password (min 6 chars)"
+				autoComplete="new-password"
+				readOnly={!inputsUnlocked}
+				onFocus={() => setInputsUnlocked(true)}
+				onMouseDown={() => setInputsUnlocked(true)}
 				hasError={Boolean(errors.password)}
 				errorMessage={String(errors.password?.message || "")}
 			/>
@@ -155,7 +187,10 @@ export default function Register() {
 			<div className="fieldItem">
 				<CountrySelect
 					value={selectedCountry.code}
-					onChange={(country) => setSelectedCountry(country)}
+					onChange={(country) => {
+						userSelectedCountryRef.current = true;
+						setSelectedCountry(country);
+					}}
 				/>
 			</div>
 

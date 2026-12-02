@@ -155,6 +155,7 @@ export interface UseCrudModuleOptions<TRecord> {
 	initialPageSize?: number;
 	fetchItems?: () => Promise<TRecord[]>;
 	fetchPage?: (params: { page: number; limit: number }) => Promise<PaginatedFetchResult<TRecord>>;
+	fetchDetails?: (record: TRecord) => Promise<TRecord | null>;
 	createItem?: (values: CrudFormValues) => Promise<ApiActionResponse<CrudFormValues> | void>;
 	editItem?: (values: CrudFormValues, record: TRecord) => Promise<ApiActionResponse<CrudFormValues> | void>;
 	softDeleteItem?: (record: TRecord) => Promise<ApiActionResponse<CrudFormValues> | void>;
@@ -172,6 +173,7 @@ export interface UseCrudModuleResult<TRecord> {
 	createOpen: boolean;
 	setCreateOpen: (open: boolean) => void;
 	viewRecord: TRecord | null;
+	viewLoading: boolean;
 	setViewRecord: (record: TRecord | null) => void;
 	editRecord: TRecord | null;
 	setEditRecord: (record: TRecord | null) => void;
@@ -388,6 +390,7 @@ export interface RowActionButtonsProps {
 export interface ViewDetailsModalProps<TRecord extends object> {
 	title?: string;
 	record: TRecord | null;
+	loading?: boolean;
 	onClose: () => void;
 }
 
@@ -436,7 +439,8 @@ export interface AdminPopupProps {
 }
 
 export interface CategoryValueRow {
-	valItm: string;
+	external_id: string;
+	value: string;
 }
 
 export interface CurrencySelectProps {

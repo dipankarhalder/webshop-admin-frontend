@@ -83,6 +83,7 @@ export default function CrudManagePage<TRecord extends object>({
 			<ViewDetailsModal<TRecord>
 				title={viewModalTitle}
 				record={crud.viewRecord}
+				loading={crud.viewLoading}
 				onClose={() => crud.setViewRecord(null)}
 			/>
 			<EditRecordModal<TRecord>

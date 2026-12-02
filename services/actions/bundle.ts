@@ -6,6 +6,7 @@ import {
 	addBundle,
 	updateBundle,
 	uploadBundleImage,
+	deleteBundleImage,
 } from "../endPoints";
 
 export async function get_all_bundle_items(payload: { game_xsolla_id?: string; [key: string]: unknown } = {}) {
@@ -24,15 +25,11 @@ export async function get_all_bundle_items(payload: { game_xsolla_id?: string; [
 	}
 }
 
-export async function get_bundle_details(itemSku) {
-	let logGameId;
-	if (typeof window !== "undefined") {
-		logGameId = JSON.parse(localStorage.getItem("gameId"));
-	}
-
+export async function get_bundle_details(itemSku: string, gameXsollaId?: string) {
 	try {
+		const gameId = gameXsollaId || (await ensureGameId());
 		const res = await axiosmaininst.post(getDetails, {
-			game_xsolla_id: logGameId?.value,
+			game_xsolla_id: gameId ? String(gameId) : "",
 			bundle_sku: itemSku,
 		});
 		return res;
@@ -59,11 +56,22 @@ export async function update_bundle_item(payload) {
 	}
 }
 
-export async function upload_bundle_image(payload) {
+export async function upload_bundle_image(payload: FormData) {
 	try {
 		const res = await axiosmaininst.post(uploadBundleImage, payload, {
 			headers: { "Content-Type": "multipart/form-data" },
 		});
+		return res;
+	} catch (error) {
+		return error.response;
+	}
+}
+
+export async function delete_bundle_image(filename: string) {
+	try {
+		const res = await axiosmaininst.delete(
+			`${deleteBundleImage}/${encodeURIComponent(filename)}`
+		);
 		return res;
 	} catch (error) {
 		return error.response;

@@ -19,6 +19,103 @@ export const COUNTRY_LIST: CountryOption[] = [
 	{ code: "NL", name: "Netherlands", dialCode: "+31", flag: "🇳🇱" },
 ];
 
+const TIMEZONE_TO_COUNTRY: Record<string, string> = {
+	"Asia/Kolkata": "IN",
+	"Asia/Calcutta": "IN",
+	"Europe/London": "GB",
+	"Europe/Belfast": "GB",
+	"Europe/Berlin": "DE",
+	"Europe/Busingen": "DE",
+	"Europe/Paris": "FR",
+	"Europe/Amsterdam": "NL",
+	"Asia/Singapore": "SG",
+	"Asia/Dubai": "AE",
+	"Asia/Tokyo": "JP",
+	"America/Toronto": "CA",
+	"America/Vancouver": "CA",
+	"America/Edmonton": "CA",
+	"America/Winnipeg": "CA",
+	"America/Halifax": "CA",
+	"America/St_Johns": "CA",
+	"America/Regina": "CA",
+	"America/Moncton": "CA",
+	"America/Sao_Paulo": "BR",
+	"America/Fortaleza": "BR",
+	"America/Recife": "BR",
+	"America/Bahia": "BR",
+	"America/Belem": "BR",
+	"America/Manaus": "BR",
+	"America/Cuiaba": "BR",
+	"America/New_York": "US",
+	"America/Chicago": "US",
+	"America/Denver": "US",
+	"America/Los_Angeles": "US",
+	"America/Phoenix": "US",
+	"America/Anchorage": "US",
+	"America/Detroit": "US",
+	"Pacific/Honolulu": "US",
+};
+
+function resolveCountryFromTimezone(timeZone: string): string | null {
+	if (!timeZone) return null;
+	if (TIMEZONE_TO_COUNTRY[timeZone]) {
+		return TIMEZONE_TO_COUNTRY[timeZone];
+	}
+	if (timeZone.startsWith("Australia/")) return "AU";
+	if (timeZone.startsWith("Canada/")) return "CA";
+	if (timeZone.startsWith("Brazil/")) return "BR";
+	if (timeZone.startsWith("US/")) return "US";
+	return null;
+}
+
+function extractLocaleRegion(tag: string): string | null {
+	if (!tag) return null;
+	try {
+		if (typeof Intl !== "undefined" && typeof Intl.Locale === "function") {
+			const region = new Intl.Locale(tag).region;
+			if (region) return region.toUpperCase();
+		}
+	} catch {
+		// Fall through to regex extraction
+	}
+	const match = /[-_]([A-Za-z]{2})(?:$|[-_])/.exec(tag);
+	return match ? match[1].toUpperCase() : null;
+}
+
+export function detectBrowserCountry(
+	countries: CountryOption[] = COUNTRY_LIST
+): CountryOption {
+	if (typeof window === "undefined") {
+		return countries[0];
+	}
+
+	try {
+		const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		const tzCountry = resolveCountryFromTimezone(timeZone);
+		if (tzCountry) {
+			const matched = countries.find((c) => c.code === tzCountry);
+			if (matched) return matched;
+		}
+	} catch {
+		// Ignore Intl errors and fall back to browser languages
+	}
+
+	const langs =
+		Array.isArray(navigator.languages) && navigator.languages.length > 0
+			? navigator.languages
+			: [navigator.language];
+
+	for (const lang of langs) {
+		const region = extractLocaleRegion(lang);
+		if (region) {
+			const matched = countries.find((c) => c.code === region);
+			if (matched) return matched;
+		}
+	}
+
+	return countries[0];
+}
+
 export function CountrySelect({
 	value,
 	onChange,
