@@ -1,5 +1,4 @@
 import "../styles/styles.scss";
-import "react-dropdown/style.css";
 import Head from "next/head";
 import type { AppProps } from "next/app";
 import { Fragment, useState } from "react";

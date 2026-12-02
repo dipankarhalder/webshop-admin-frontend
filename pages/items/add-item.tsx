@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useState, useContext } from "react";
-import { useToggle } from "@/useHooks/useToggle";
+import { useToggle } from "@/hooks/useToggle";
 import { replaceString } from "@/config/coreFunc";
 import { ItemsAdminContext } from "@/admin/itemAdminContext";
 import { Toast } from "@/shared/toast";

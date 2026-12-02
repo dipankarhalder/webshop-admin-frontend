@@ -1,104 +1,93 @@
 import axios from "axios";
-import { deleteCookie, setCookie } from "cookies-next";
+import type { AxiosError, AxiosRequestConfig } from "axios";
 import { authRefresh, baseUrl } from "./endPoints";
+import {
+	clearAccessToken,
+	getAccessToken,
+	setAccessToken,
+} from "./tokenStore";
 
-const extractRawToken = (storedValue) => {
-  if (!storedValue) return "";
-  return storedValue.startsWith("token=") ? storedValue.slice(6) : storedValue;
-};
+interface RetryableRequestConfig extends AxiosRequestConfig {
+	_retry?: boolean;
+}
 
 export const axiosloginst = axios.create({
-  baseURL: baseUrl,
-  withCredentials: true,
+	baseURL: baseUrl,
+	withCredentials: true,
 });
 axiosloginst.defaults.headers.common["Content-Type"] = "application/json";
 
 export const axiosmaininst = axios.create({
-  baseURL: baseUrl,
-  withCredentials: true,
+	baseURL: baseUrl,
+	withCredentials: true,
 });
 axiosmaininst.defaults.headers.common["Content-Type"] = "application/json";
 
+let refreshPromise: Promise<string | null> | null = null;
+
+export async function refreshMemoryAccessToken(): Promise<string | null> {
+	if (typeof window === "undefined") return null;
+	if (refreshPromise) return refreshPromise;
+
+	refreshPromise = axiosloginst
+		.post(authRefresh, {})
+		.then((res) => {
+			const newAccessToken =
+				res.data?.data?.accessToken || res.data?.data?.token || "";
+			if (newAccessToken) {
+				setAccessToken(newAccessToken);
+				return newAccessToken;
+			}
+			clearAccessToken();
+			return null;
+		})
+		.catch(() => {
+			clearAccessToken();
+			return null;
+		})
+		.finally(() => {
+			refreshPromise = null;
+		});
+
+	return refreshPromise;
+}
+
 axiosmaininst.interceptors.request.use(
-  (config) => {
-    if (typeof window !== "undefined") {
-      const storedToken = localStorage.getItem("token");
-      const rawToken = extractRawToken(storedToken);
-      if (rawToken) {
-        config.headers.Authorization = `Bearer ${rawToken}`;
-      }
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
+	async (config) => {
+		if (typeof window !== "undefined") {
+			let token = getAccessToken();
+			if (!token) {
+				token = (await refreshMemoryAccessToken()) || "";
+			}
+			if (token) {
+				config.headers.Authorization = `Bearer ${token}`;
+			}
+		}
+		return config;
+	},
+	(error) => Promise.reject(error)
 );
 
-let isRefreshing = false;
-let failedQueue = [];
-
-const processQueue = (error, token = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
-
 axiosmaininst.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-    if (
-      typeof window !== "undefined" &&
-      error.response?.status === 401 &&
-      !originalRequest._retry
-    ) {
-      const refreshToken = localStorage.getItem("refreshToken");
-      if (!refreshToken) {
-        return Promise.reject(error);
-      }
+	(response) => response,
+	async (error: AxiosError) => {
+		const originalRequest = error.config as RetryableRequestConfig | undefined;
+		if (
+			typeof window !== "undefined" &&
+			error.response?.status === 401 &&
+			originalRequest &&
+			!originalRequest._retry
+		) {
+			originalRequest._retry = true;
+			const newToken = await refreshMemoryAccessToken();
+			if (newToken) {
+				originalRequest.headers = originalRequest.headers || {};
+				originalRequest.headers.Authorization = `Bearer ${newToken}`;
+				return axiosmaininst(originalRequest);
+			}
+			clearAccessToken();
+		}
 
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        }).then((newToken) => {
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          return axiosmaininst(originalRequest);
-        });
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        const res = await axiosloginst.post(authRefresh, { refreshToken });
-        const newAccessToken = res.data?.data?.accessToken || res.data?.data?.token;
-        const newRefreshToken = res.data?.data?.refreshToken;
-
-        if (newAccessToken) {
-          localStorage.setItem("token", newAccessToken);
-          setCookie("token", newAccessToken);
-          if (newRefreshToken) {
-            localStorage.setItem("refreshToken", newRefreshToken);
-          }
-          processQueue(null, newAccessToken);
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-          return axiosmaininst(originalRequest);
-        }
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        localStorage.removeItem("token");
-        localStorage.removeItem("refreshToken");
-        deleteCookie("token");
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
-    }
-
-    return Promise.reject(error);
-  }
+		return Promise.reject(error);
+	}
 );

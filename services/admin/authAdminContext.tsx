@@ -1,10 +1,9 @@
 import Router from "next/router";
-import { setCookie, deleteCookie } from "cookies-next";
 import { createContext, useState } from "react";
 import { auth_signin, auth_signout, auth_check_admin_valid } from "@/actions/auth";
 import { get_all_game_items } from "@/actions/game";
-import { useToast } from "@/useHooks/useToast";
-import { setToStorage } from "@/config/coreFunc";
+import { useToast } from "@/hooks/useToast";
+import { clearAccessToken, setAccessToken } from "../tokenStore";
 import { ADMINLOGIN, DASHBOARD } from "@/config/coreRoute";
 
 export const AuthAdminContext = createContext<Record<string, any>>({});
@@ -16,14 +15,9 @@ export const AuthAdminProvider = (props) => {
 		setIsLogin(true);
 		auth_signin(payload).then((res) => {
 			const accessToken = res?.data?.data?.accessToken || res?.data?.data?.token;
-			const refreshToken = res?.data?.data?.refreshToken;
 
 			if (res?.status === 200 && accessToken) {
-				setCookie("token", accessToken);
-				setToStorage("token", accessToken);
-				if (refreshToken) {
-					setToStorage("refreshToken", refreshToken);
-				}
+				setAccessToken(accessToken);
 				Router.push(DASHBOARD);
 				setIsLogin(false);
 			} else {
@@ -50,8 +44,10 @@ export const AuthAdminProvider = (props) => {
 
 	const handle_signout = async () => {
 		await auth_signout();
-		localStorage.clear();
-		deleteCookie("token");
+		clearAccessToken();
+		if (typeof window !== "undefined") {
+			localStorage.removeItem("gameId");
+		}
 		Router.push(ADMINLOGIN);
 	};
 

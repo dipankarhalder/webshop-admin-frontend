@@ -1,5 +1,6 @@
 import { useState, useContext, useRef, useEffect } from 'react';
-import { HiOutlineTrash, HiOutlinePlusCircle } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { Trash, PlusCircle } from "@/ui/wsIcons";
 import { AttributeAdminContext } from "@/admin/attributeAdminContext";
 
 export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
@@ -87,14 +88,14 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
                                     value={elm.external_id}
                                     onChange={e => mainAttrHandleChange(idx, e)}
                                 >
-                                    <option>Not selected</option>
-                                    {listAttribute.data.attributes.map((item, idx) => (
+                                    <option value="">Not selected</option>
+                                    {(listAttribute?.data?.attributes || (Array.isArray(listAttribute?.data) ? listAttribute.data : [])).map((item, idx) => (
                                         <option key={idx}>{item.external_id}</option>
                                     ))}
                                 </select>
-                                {listAttribute.data.attributes.map((item, idx) =>
+                                {(listAttribute?.data?.attributes || (Array.isArray(listAttribute?.data) ? listAttribute.data : [])).map((item, idx) =>
                                     (item.external_id === elm.external_id) && (
-                                        <div className="appAttrNameDetails" key={idx}>{item.name.en}</div>
+                                        <div className="appAttrNameDetails" key={idx}>{item?.name?.en || item?.attribute_name || ""}</div>
                                     )
                                 )}
                             </label>
@@ -104,7 +105,7 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
                                 <p>Values</p>
                                 <div className="appListAttr">
                                     <span className="appAddAttrItem" onClick={() => addNewAttrFields()}>
-                                        <HiOutlinePlusCircle />
+                                        <WsIcon icon={PlusCircle} />
                                     </span>
                                     {valueArr.map((element, index) => (
                                         <div className="appAttrItem" key={index}>
@@ -130,7 +131,7 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
 
                                             {index ? (
                                                 <span className="appRemoveAttrItem" onClick={() => removeAttrCurrency(index)}>
-                                                    <HiOutlineTrash />
+                                                    <WsIcon icon={Trash} />
                                                 </span>
                                             ) : ""}
                                         </div>

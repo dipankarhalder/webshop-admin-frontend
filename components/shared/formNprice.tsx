@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { currencyList } from "@/config/coreData";
-import { useToggle } from "@/useHooks/useToggle";
+import { useToggle } from "@/hooks/useToggle";
 import AdminCheckBox from "@/shared/adminCheckBox";
-import { HiOutlineTrash, HiOutlinePlusCircle } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { Trash, PlusCircle } from "@/ui/wsIcons";
 
 export default function FormNprice({ setPriceSTatus, getRealCurrency }) {
     const [realCurrency, setRealCurrency] = useToggle();
@@ -70,7 +71,7 @@ export default function FormNprice({ setPriceSTatus, getRealCurrency }) {
                                                 <p>Price in real currency</p>
                                                 <div className="appListCurrency">
                                                     <span className="appAddCurrencyItem" onClick={() => addNewRowFields()}>
-                                                        <HiOutlinePlusCircle />
+                                                        <WsIcon icon={PlusCircle} />
                                                     </span>
                                                     {currencyListData.map((element, index) => (
                                                         <div className="appCurrencyItem" key={index}>
@@ -102,7 +103,7 @@ export default function FormNprice({ setPriceSTatus, getRealCurrency }) {
                                                             />
                                                             {index ? (
                                                                 <span className="appRemoveCurrencyItem" onClick={() => removeRowCurrency(index)}>
-                                                                    <HiOutlineTrash />
+                                                                    <WsIcon icon={Trash} />
                                                                 </span>
                                                             ) : ""}
                                                         </div>

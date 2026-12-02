@@ -1,5 +1,6 @@
 import { useContext } from "react";
-import { HiPlusSm } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { PlusSm } from "@/ui/wsIcons";
 import { GlobalCategoryContext } from "@/admin/globalcatAdminContext";
 
 export default function HeadingGcategory({ listCount }) {
@@ -26,10 +27,10 @@ export default function HeadingGcategory({ listCount }) {
             </div>
             <div className="appFilterTableItem">
                 <div className="appDownloadBtn" onClick={() => toggleOpenCategory()}>
-                    <HiPlusSm /> <p>Add Category</p>
+                    <WsIcon icon={PlusSm} /> <p>Add Category</p>
                 </div>
                 <div className="appAddUserBtn" onClick={() => toggleOpenCatValue()}>
-                    <HiPlusSm /> <p>Add Category Value</p>
+                    <WsIcon icon={PlusSm} /> <p>Add Category Value</p>
                 </div>
             </div>
         </div>

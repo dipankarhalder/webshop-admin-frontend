@@ -1,13 +1,14 @@
 import Link from "next/link";
 import AdminPopup from "@/shared/adminPopup";
-import { HiOutlineRefresh } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { Refresh } from "@/ui/wsIcons";
 
 export default function EditConfirmPop({ linkData, itemData, closePop }) {
 	return (
 		<AdminPopup width={"400px"} headingPop={""} disableClose={true}>
 			<div className="appConfirmPopupForAdd">
 				<span>
-					<HiOutlineRefresh />
+					<WsIcon icon={Refresh} />
 				</span>
 				<h2>Confirmation</h2>
 				<p>Are you sure? you want to edit the item.</p>

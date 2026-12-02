@@ -1,5 +1,5 @@
 import { useState, createContext } from "react";
-import { useToast } from '@/useHooks/useToast';
+import { useToast } from '@/hooks/useToast';
 import { getGameId } from "@/config/coreFunc";
 import { AddMesgNewAttribute } from "@/config/allMessages";
 import {

@@ -1,12 +1,8 @@
 import Link from "next/link";
 import { VIEWBUNDLES, EDITBUNDLE, DUPBUNDLE } from "@/config/coreRoute";
-import { NumericFormat } from "react-number-format";
-import {
-	HiDotsHorizontal,
-	HiOutlineExternalLink,
-	HiPencil,
-	HiOutlineDuplicate,
-} from "react-icons/hi";
+import { formatCurrency } from "../../utils/formatNumber";
+import { WsIcon } from "@/ui";
+import { DotsHorizontal, ExternalLink, Pencil, Duplicate } from "@/ui/wsIcons";
 
 export default function ListBundles({ selectId, selectIdFromList, dropRef, listBundles }) {
 	return (
@@ -34,12 +30,7 @@ export default function ListBundles({ selectId, selectIdFromList, dropRef, listB
 								{item.is_free ? (
 									"Free"
 								) : (
-									<NumericFormat
-										value={item.prices[0].amount}
-										displayType={"text"}
-										thousandSeparator={true}
-										prefix={item.prices[0].currency === "USD" && "$"}
-									/>
+									formatCurrency(item.prices[0].amount, item.prices[0].currency)
 								)}
 								<em>
 									{!item.is_free && item.virtual_prices.length
@@ -56,7 +47,7 @@ export default function ListBundles({ selectId, selectIdFromList, dropRef, listB
 							<p>{item.is_enabled ? "Active" : "Active"}</p>
 							<div className="listHoverItem" onClick={() => selectIdFromList(idx)}>
 								<span>
-									<HiDotsHorizontal />
+									<WsIcon icon={DotsHorizontal} />
 								</span>
 							</div>
 							{selectId === idx && (
@@ -64,7 +55,7 @@ export default function ListBundles({ selectId, selectIdFromList, dropRef, listB
 									<ul>
 										<li>
 											<Link href={`${VIEWBUNDLES}/${item.sku}`}>
-												<HiOutlineExternalLink /> View Item
+												<WsIcon icon={ExternalLink} /> View Item
 											</Link>
 										</li>
 										<li>
@@ -74,7 +65,7 @@ export default function ListBundles({ selectId, selectIdFromList, dropRef, listB
 													query: { data: JSON.stringify(item) },
 												}}
 											>
-												<HiPencil /> Edit Item
+												<WsIcon icon={Pencil} /> Edit Item
 											</Link>
 										</li>
 										<li>
@@ -84,7 +75,7 @@ export default function ListBundles({ selectId, selectIdFromList, dropRef, listB
 													query: { data: JSON.stringify(item) },
 												}}
 											>
-												<HiOutlineDuplicate /> Duplicate
+												<WsIcon icon={Duplicate} /> Duplicate
 											</Link>
 										</li>
 									</ul>

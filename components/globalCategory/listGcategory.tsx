@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { useContext, useRef, useState } from "react";
 import { VIEWGCATEGORY } from "@/config/coreRoute";
-import { useOnClickOutside } from "@/useHooks/useOnClickOutside";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { GlobalCategoryContext } from "@/admin/globalcatAdminContext";
 
-import {
-    HiDotsHorizontal,
-    HiOutlineExternalLink,
-    HiPencil
-} from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { DotsHorizontal, ExternalLink, Pencil } from "@/ui/wsIcons";
 
 export default function ListGcategory({ openMorePopup }) {
     const dropRef = useRef(null);
@@ -57,7 +54,7 @@ export default function ListGcategory({ openMorePopup }) {
                                     onClick={() => selectIdFromList(idx)}
                                 >
                                     <span>
-                                        <HiDotsHorizontal />
+                                        <WsIcon icon={DotsHorizontal} />
                                     </span>
                                 </div>
                                 {selectId === idx && (
@@ -65,11 +62,11 @@ export default function ListGcategory({ openMorePopup }) {
                                         <ul>
                                             <li>
                                                 <Link href={`${VIEWGCATEGORY}/${item.category_id}`}>
-                                                    <HiOutlineExternalLink /> View Item
+                                                    <WsIcon icon={ExternalLink} /> View Item
                                                 </Link>
                                             </li>
                                             <li>
-                                                <HiPencil /> Edit Item
+                                                <WsIcon icon={Pencil} /> Edit Item
                                             </li>
                                         </ul>
                                     </div>

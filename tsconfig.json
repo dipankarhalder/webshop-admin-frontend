@@ -19,6 +19,18 @@
     "jsx": "preserve",
     "incremental": true,
     "paths": {
+      "@/types": [
+        "./types/index.ts"
+      ],
+      "@/hooks/*": [
+        "./hooks/*"
+      ],
+      "@/ui": [
+        "./components/ui/index.ts"
+      ],
+      "@/ui/*": [
+        "./components/ui/*"
+      ],
       "@/*": [
         "./components/*",
         "./styles/*",

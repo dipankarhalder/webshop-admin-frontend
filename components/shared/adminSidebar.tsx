@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useRouter } from "next/router";
 
 /* import: other depencency */
-import { HiChevronDown, HiChevronUp } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { ChevronDown, ChevronUp } from "@/ui/wsIcons";
 
 /* import: file path and router */
 import logo from "@/images/logo.png";
@@ -60,9 +61,9 @@ export default function AdminSidebar() {
                   <p>{item.name}</p>
                   <em>
                     {item.name === openSubSide ? (
-                      <HiChevronUp />
+                      <WsIcon icon={ChevronUp} />
                     ) : (
-                      <HiChevronDown />
+                      <WsIcon icon={ChevronDown} />
                     )}
                   </em>
                 </div>

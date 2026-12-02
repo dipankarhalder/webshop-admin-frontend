@@ -1,55 +1,85 @@
-import { useState, useEffect } from "react";
-import { HiEye, HiPencil, HiBan, HiTrash } from "react-icons/hi";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { Eye, Pencil, Ban, Trash } from "@/ui/wsIcons";
 import AdminPopup from "@/shared/adminPopup";
+import { WsIcon, Button, FormInput, FormSelect } from "@/ui";
+import type {
+	ApiActionResponse,
+	CrudField,
+	CrudFieldValue,
+	CrudFormValues,
+} from "@/types";
 
-export function RowActionButtons({ onView, onEdit, onSoftDelete, onDelete }) {
+interface RowActionButtonsProps {
+	onView?: () => void;
+	onEdit?: () => void;
+	onSoftDelete?: () => void;
+	onDelete?: () => void;
+}
+
+export function RowActionButtons({
+	onView,
+	onEdit,
+	onSoftDelete,
+	onDelete,
+}: RowActionButtonsProps) {
 	return (
 		<div className="crudActionGroup">
 			{onView && (
-				<button
-					type="button"
+				<Button
+					variant="icon"
 					title="View Details"
 					onClick={onView}
-					className="crudIconBtn crudView"
+					className="crudView"
 				>
-					<HiEye />
-				</button>
+					<WsIcon icon={Eye} />
+				</Button>
 			)}
 			{onEdit && (
-				<button
-					type="button"
+				<Button
+					variant="icon"
 					title="Edit"
 					onClick={onEdit}
-					className="crudIconBtn crudEdit"
+					className="crudEdit"
 				>
-					<HiPencil />
-				</button>
+					<WsIcon icon={Pencil} />
+				</Button>
 			)}
 			{onSoftDelete && (
-				<button
-					type="button"
+				<Button
+					variant="icon"
 					title="Soft Delete"
 					onClick={onSoftDelete}
-					className="crudIconBtn crudSoftDelete"
+					className="crudSoftDelete"
 				>
-					<HiBan />
-				</button>
+					<WsIcon icon={Ban} />
+				</Button>
 			)}
 			{onDelete && (
-				<button
-					type="button"
+				<Button
+					variant="icon"
 					title="Delete Permanently"
 					onClick={onDelete}
-					className="crudIconBtn crudDelete"
+					className="crudDelete"
 				>
-					<HiTrash />
-				</button>
+					<WsIcon icon={Trash} />
+				</Button>
 			)}
 		</div>
 	);
 }
 
-export function ViewDetailsModal({ title, record, onClose }) {
+interface ViewDetailsModalProps<TRecord extends object> {
+	title?: string;
+	record: TRecord | null;
+	onClose: () => void;
+}
+
+export function ViewDetailsModal<TRecord extends object>({
+	title,
+	record,
+	onClose,
+}: ViewDetailsModalProps<TRecord>) {
 	if (!record) return null;
 	const entries = Object.entries(record).filter(([k]) => k !== "__v");
 
@@ -77,17 +107,33 @@ export function ViewDetailsModal({ title, record, onClose }) {
 	);
 }
 
-function RecordFormModal({ title, initialData, fields, submitLabel, onSubmit, onClose }) {
-	const [formState, setFormState] = useState(initialData || {});
+interface RecordFormModalProps {
+	title: string;
+	initialData: CrudFormValues;
+	fields: CrudField[];
+	submitLabel: string;
+	onSubmit: (values: CrudFormValues) => Promise<ApiActionResponse<CrudFormValues> | void>;
+	onClose: () => void;
+}
+
+function RecordFormModal({
+	title,
+	initialData,
+	fields,
+	submitLabel,
+	onSubmit,
+	onClose,
+}: RecordFormModalProps) {
+	const [formState, setFormState] = useState<CrudFormValues>(initialData);
 	const [saving, setSaving] = useState(false);
 	const [errorMsg, setErrorMsg] = useState("");
 
 	useEffect(() => {
-		setFormState(initialData || {});
+		setFormState(initialData);
 		setErrorMsg("");
 	}, [initialData]);
 
-	const handleSubmit = async (e) => {
+	const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		setErrorMsg("");
 		for (const f of fields) {
@@ -100,13 +146,18 @@ function RecordFormModal({ title, initialData, fields, submitLabel, onSubmit, on
 		try {
 			const res = await onSubmit(formState);
 			if (res && typeof res.status === "number" && res.status >= 400) {
-				throw new Error(res?.data?.message || "Operation failed.");
+				throw new Error(res.data?.message || "Operation failed.");
 			}
 		} catch (err) {
-			setErrorMsg(err?.response?.data?.message || err?.message || "Operation failed.");
+			const message = err instanceof Error ? err.message : "Operation failed.";
+			setErrorMsg(message);
 		} finally {
 			setSaving(false);
 		}
+	};
+
+	const setFieldValue = (name: string, value: CrudFieldValue) => {
+		setFormState((prev) => ({ ...prev, [name]: value }));
 	};
 
 	return (
@@ -118,56 +169,65 @@ function RecordFormModal({ title, initialData, fields, submitLabel, onSubmit, on
 			headingAlign="left"
 		>
 			<form onSubmit={handleSubmit} className="crudModalForm">
-				{fields.map((f) => (
-					<div key={f.name} className="crudFormField">
-						<label className="crudFormLabel">
-							{f.label} {f.required ? "*" : ""}
-						</label>
-						{f.type === "select" ? (
-							<select
-								value={String(formState[f.name] ?? "")}
-								onChange={(e) => {
-									const val = f.isBoolean ? e.target.value === "true" : e.target.value;
-									setFormState((prev) => ({ ...prev, [f.name]: val }));
-								}}
-								className="crudFormInput"
-							>
-								{(f.options || []).map((opt) => (
-									<option key={String(opt.value)} value={String(opt.value)}>
-										{opt.label}
-									</option>
-								))}
-							</select>
-						) : (
-							<input
-								type={f.type || "text"}
-								placeholder={f.placeholder || ""}
-								value={formState[f.name] ?? ""}
-								onChange={(e) => setFormState((prev) => ({ ...prev, [f.name]: e.target.value }))}
-								className="crudFormInput"
-							/>
-						)}
-					</div>
-				))}
+				{fields.map((f) =>
+					f.type === "select" ? (
+						<FormSelect
+							key={f.name}
+							name={f.name}
+							label={f.label}
+							required={f.required}
+							isBoolean={f.isBoolean}
+							value={formState[f.name] ?? ""}
+							options={f.options || []}
+							onChangeValue={(val) => setFieldValue(f.name, val)}
+						/>
+					) : (
+						<FormInput
+							key={f.name}
+							name={f.name}
+							label={f.label}
+							type={f.type || "text"}
+							required={f.required}
+							placeholder={f.placeholder || ""}
+							value={String(formState[f.name] ?? "")}
+							onChange={(e) => setFieldValue(f.name, e.target.value)}
+						/>
+					)
+				)}
 				{errorMsg && <p className="crudFormError">{errorMsg}</p>}
 				<div className="crudFormActions">
-					<button type="button" onClick={onClose} className="crudSecondaryBtn">
+					<Button variant="secondary" onClick={onClose}>
 						Cancel
-					</button>
-					<button type="submit" disabled={saving} className="crudPrimaryBtn">
+					</Button>
+					<Button variant="primary" type="submit" disabled={saving}>
 						{saving ? "Saving..." : submitLabel}
-					</button>
+					</Button>
 				</div>
 			</form>
 		</AdminPopup>
 	);
 }
 
-export function EditRecordModal({ title, record, fields, onSave, onClose }) {
+interface EditRecordModalProps<TRecord extends object> {
+	title?: string;
+	record: TRecord | null;
+	fields: CrudField[];
+	onSave: (values: CrudFormValues, record: TRecord) => Promise<void>;
+	onClose: () => void;
+}
+
+export function EditRecordModal<TRecord extends object>({
+	title,
+	record,
+	fields,
+	onSave,
+	onClose,
+}: EditRecordModalProps<TRecord>) {
 	if (!record) return null;
-	const initial = {};
+	const initial: CrudFormValues = {};
+	const recordMap = record as Record<string, CrudFieldValue | undefined>;
 	for (const f of fields) {
-		const rawVal = record[f.name];
+		const rawVal = recordMap[f.name];
 		initial[f.name] =
 			rawVal !== undefined && rawVal !== null
 				? rawVal
@@ -185,11 +245,25 @@ export function EditRecordModal({ title, record, fields, onSave, onClose }) {
 	);
 }
 
-export function CreateRecordModal({ title, open, fields, onCreate, onClose }) {
+interface CreateRecordModalProps {
+	title?: string;
+	open: boolean;
+	fields: CrudField[];
+	onCreate: (values: CrudFormValues) => Promise<void>;
+	onClose: () => void;
+}
+
+export function CreateRecordModal({
+	title,
+	open,
+	fields,
+	onCreate,
+	onClose,
+}: CreateRecordModalProps) {
 	if (!open) return null;
-	const initial = {};
+	const initial: CrudFormValues = {};
 	for (const f of fields) {
-		initial[f.name] = f.defaultValue ?? (f.options?.[0]?.value ?? "");
+		initial[f.name] = f.defaultValue ?? f.options?.[0]?.value ?? "";
 	}
 	return (
 		<RecordFormModal
@@ -203,6 +277,16 @@ export function CreateRecordModal({ title, open, fields, onCreate, onClose }) {
 	);
 }
 
+interface ConfirmActionModalProps {
+	open: boolean;
+	title?: string;
+	message?: string;
+	confirmLabel?: string;
+	danger?: boolean;
+	onConfirm?: () => Promise<ApiActionResponse<CrudFormValues> | void>;
+	onClose: () => void;
+}
+
 export function ConfirmActionModal({
 	open,
 	title,
@@ -211,7 +295,7 @@ export function ConfirmActionModal({
 	danger = false,
 	onConfirm,
 	onClose,
-}) {
+}: ConfirmActionModalProps) {
 	const [processing, setProcessing] = useState(false);
 	const [errorMsg, setErrorMsg] = useState("");
 
@@ -223,16 +307,18 @@ export function ConfirmActionModal({
 	if (!open) return null;
 
 	const handleConfirm = async () => {
+		if (!onConfirm) return;
 		setErrorMsg("");
 		setProcessing(true);
 		try {
 			const res = await onConfirm();
 			if (res && typeof res.status === "number" && res.status >= 400) {
-				throw new Error(res?.data?.message || "Action failed.");
+				throw new Error(res.data?.message || "Action failed.");
 			}
 			onClose();
 		} catch (err) {
-			setErrorMsg(err?.response?.data?.message || err?.message || "Action failed.");
+			const errText = err instanceof Error ? err.message : "Action failed.";
+			setErrorMsg(errText);
 		} finally {
 			setProcessing(false);
 		}
@@ -252,23 +338,16 @@ export function ConfirmActionModal({
 				</p>
 				{errorMsg && <p className="crudFormError">{errorMsg}</p>}
 				<div className="crudFormActions">
-					<button
-						type="button"
-						onClick={onClose}
-						disabled={processing}
-						className="crudSecondaryBtn"
-					>
+					<Button variant="secondary" onClick={onClose} disabled={processing}>
 						Cancel
-					</button>
-					<button
-						type="button"
+					</Button>
+					<Button
+						variant={danger ? "danger" : "primary"}
 						onClick={handleConfirm}
 						disabled={processing}
-						className="crudPrimaryBtn"
-						style={danger ? { background: "#dc2626" } : undefined}
 					>
 						{processing ? "Processing..." : confirmLabel}
-					</button>
+					</Button>
 				</div>
 			</div>
 		</AdminPopup>

@@ -1,8 +1,9 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { currencyList } from "@/config/coreData";
-import { useToggle } from "@/useHooks/useToggle";
+import { useToggle } from "@/hooks/useToggle";
 import AdminCheckBox from "@/shared/adminCheckBox";
-import { HiOutlineTrash, HiOutlinePlusCircle } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { Trash, PlusCircle } from "@/ui/wsIcons";
 import { CurrencyAdminContext } from "@/admin/currencyAdminContext";
 
 export default function FormSharedPrice({ setPriceSTatus, getRealCurrency, getVirtualCurrency }) {
@@ -100,7 +101,7 @@ export default function FormSharedPrice({ setPriceSTatus, getRealCurrency, getVi
                                                 <p>Price in real currency</p>
                                                 <div className="appListCurrency">
                                                     <span className="appAddCurrencyItem" onClick={() => addNewRowFields()}>
-                                                        <HiOutlinePlusCircle />
+                                                        <WsIcon icon={PlusCircle} />
                                                     </span>
                                                     {currencyListData.map((element, index) => (
                                                         <div className="appCurrencyItem" key={index}>
@@ -132,7 +133,7 @@ export default function FormSharedPrice({ setPriceSTatus, getRealCurrency, getVi
                                                             />
                                                             {index ? (
                                                                 <span className="appRemoveCurrencyItem" onClick={() => removeRowCurrency(index)}>
-                                                                    <HiOutlineTrash />
+                                                                    <WsIcon icon={Trash} />
                                                                 </span>
                                                             ) : ""}
                                                         </div>
@@ -154,7 +155,7 @@ export default function FormSharedPrice({ setPriceSTatus, getRealCurrency, getVi
                                             <p>Price in virtual currency</p>
                                             <div className="appListCurrency">
                                                 <span className="appAddCurrencyItem" onClick={() => addNewRowVirtualFields()}>
-                                                    <HiOutlinePlusCircle />
+                                                    <WsIcon icon={PlusCircle} />
                                                 </span>
                                                 {currencyVirtualListData.map((element, index) => (
                                                     <div className="appCurrencyItem" key={index}>
@@ -178,7 +179,7 @@ export default function FormSharedPrice({ setPriceSTatus, getRealCurrency, getVi
                                                         />
                                                         {index ? (
                                                             <span className="appRemoveCurrencyItem" onClick={() => removeRowVirtualCurrency(index)}>
-                                                                <HiOutlineTrash />
+                                                                <WsIcon icon={Trash} />
                                                             </span>
                                                         ) : ""}
                                                     </div>

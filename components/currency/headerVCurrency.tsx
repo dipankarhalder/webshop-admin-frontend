@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { HiPlusSm } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { PlusSm } from "@/ui/wsIcons";
 import { ADDCURRENCY } from "@/config/coreRoute";
 
 export default function HeaderVCurrency({ listCurrency }) {
@@ -11,7 +12,7 @@ export default function HeaderVCurrency({ listCurrency }) {
             </div>
             <div className="appFilterTableItem">
                 <Link href={ADDCURRENCY} className="appAddUserBtn">
-                    <HiPlusSm /> <p>Add Currency</p>
+                    <WsIcon icon={PlusSm} /> <p>Add Currency</p>
                 </Link>
             </div>
         </div>

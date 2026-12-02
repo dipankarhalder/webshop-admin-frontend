@@ -1,7 +1,8 @@
 import { useEffect, useContext, useRef, useState } from "react";
 import { AttributeAdminContext } from "@/admin/attributeAdminContext";
 import AdminPopup from "@/shared/adminPopup";
-import { HiOutlineTrash, HiOutlinePlusCircle, HiOutlineRefresh } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { Trash, PlusCircle, Refresh } from "@/ui/wsIcons";
 
 export default function AddGameCategoryValue() {
     const fetchRef = useRef(false);
@@ -89,7 +90,7 @@ export default function AddGameCategoryValue() {
                     <span>Values</span>
                     <div className="addValuesItem">
                         <span className="appAddCatItem" onClick={() => addNewRow()}>
-                            <HiOutlinePlusCircle />
+                            <WsIcon icon={PlusCircle} />
                         </span>
                         <div className="wrapperItemAttrInpoup">
                             {attrValue.map((element, index) => (
@@ -108,7 +109,7 @@ export default function AddGameCategoryValue() {
                                     />
                                     {index ? (
                                         <span className="appRemoveAttr" onClick={() => removeRow(index)}>
-                                            <HiOutlineTrash />
+                                            <WsIcon icon={Trash} />
                                         </span>
                                     ) : ""}
                                 </div>
@@ -117,7 +118,7 @@ export default function AddGameCategoryValue() {
                     </div>
                     {btnValue ? (
                         <div className="waitBtn">
-                            <HiOutlineRefresh /> Please wait...
+                            <WsIcon icon={Refresh} /> Please wait...
                         </div>
                     ) : (
                         <span onClick={() => handleSubmit()} className="authBtn">Save</span>

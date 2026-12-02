@@ -1,5 +1,5 @@
 import { useState, createContext } from "react";
-import { useToast } from '@/useHooks/useToast';
+import { useToast } from '@/hooks/useToast';
 import { change_password } from "@/actions/profile";
 
 export const ProfileAdminContext = createContext<Record<string, any>>({});
