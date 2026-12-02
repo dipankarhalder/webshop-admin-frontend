@@ -1,0 +1,110 @@
+.pageHeading {
+    @include inwidth(left, 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .appPageHeadingLeft {
+        @include inwidth(left, auto);
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+
+        h2 {
+            @include inwidth(left, auto);
+            @include font(16px, $smed);
+            margin-right: 34px;
+            color: $black;
+
+            b {
+                @include font(12px, $med);
+                background: $drop;
+                @include radius(4px);
+                padding: 4px 8px;
+                text-transform: none;
+                margin-left: 16px;
+            }
+        }
+
+        .appBradecum {
+            @include inwidth(right, auto);
+            @include font(12px, $med);
+            color: darken($gray, 30%);
+
+            a {
+                @include font(13px, $med);
+                color: darken($gray, 50%);
+            }
+        }
+    }
+
+    .appFilterTableItem {
+        @include inwidth(right, auto);
+
+        .appDownloadBtn,
+        .appAddUserBtn {
+            @include inwidth(left, auto);
+            @include radius(4px);
+            cursor: pointer;
+
+            &>svg {
+                @include icons(16px);
+                margin-right: 6px;
+            }
+
+            p {
+                @include inwidth(left, auto);
+                @include font(11px, $smed);
+                height: 16px;
+                line-height: 16px;
+            }
+        }
+
+        .appDownloadBtn {
+            color: $black;
+            margin-right: 10px;
+            padding: 6px 12px 6px 10px;
+            border: 1px solid $sidebar;
+        }
+
+        .appAddUserBtn {
+            color: $white;
+            padding: 7px 16px 7px 12px;
+            background: $sidebar;
+        }
+    }
+
+
+
+
+    .addItemLink {
+        @include inwidth(left, auto);
+
+        &>a.addItemBtn {
+            @include inwidth(left, auto);
+            @include font(13px, $reg);
+            line-height: 20px;
+            color: darken($blue, 6%);
+            margin-top: 2px;
+            margin-right: 40px;
+
+            &>svg {
+                @include icons(20px);
+                margin-right: 6px;
+            }
+        }
+    }
+
+    &>span.addItemBtn,
+    &>a.addItemBtn {
+        @include inwidth(left, auto);
+        @include font(13px, $reg);
+        line-height: 20px;
+        color: darken($blue, 6%);
+
+        &>svg {
+            @include icons(20px);
+            margin-right: 6px;
+        }
+    }
+}

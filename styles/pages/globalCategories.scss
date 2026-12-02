@@ -1,0 +1,298 @@
+/* -- list items style -- */
+.gCategoryListCover {
+    .appNewTableStruct {
+        @include inwidth(left, 100%);
+
+        .appTableHead {
+            @include inwidth(left, 100%);
+            padding: 10px 20px;
+            @include box();
+
+            .appHeadCname {
+                @include inwidth(left, 30%);
+            }
+
+            .appHeadCvalue {
+                @include inwidth(left, 70%);
+            }
+
+            .appHeadCname,
+            .appHeadCvalue {
+                color: $gray;
+                @include font(13px, $smed);
+                text-transform: uppercase;
+            }
+        }
+    }
+
+    .appTableBody {
+        @include inwidth(left, 100%);
+
+        .appTableRowItem {
+            background: $white;
+            @include inwidth(left, 100%);
+            padding: 10px 20px;
+            @include box();
+            border: 1px solid #EBECF0;
+            margin-top: -1px;
+            display: flex;
+            align-items: center;
+
+            .appHeadCname {
+                @include inwidth(left, 30%);
+                @include font(14px, $smed);
+                color: darken($gray, 50%);
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+
+            .appHeadCvalue {
+                @include inwidth(left, 70%);
+                position: relative;
+
+                .moreDataItem {
+                    @include inwidth(left, auto);
+
+                    ul {
+                        @include inwidth(left, auto);
+
+                        li {
+                            @include inwidth(left, auto);
+                            @include font(13px, $med);
+                            @include radius(4px);
+                            background: #f4f5f7;
+                            padding: 8px 17px;
+                            margin-right: 6px;
+                        }
+                    }
+
+                    &>span {
+                        @include inwidth(left, auto);
+                        @include font(13px, $smed);
+                        background: #fafbfb;
+                        @include radius(4px);
+                        padding: 8px 14px;
+                        margin-left: 20px;
+                        cursor: pointer;
+                        transition: 0.5s;
+
+                        &:hover {
+                            color: $white;
+                            background: $black;
+                            transition: 0.5s;
+                        }
+                    }
+                }
+
+                .listHoverItem {
+                    @include inwidth(right, auto);
+                    margin-top: 10px;
+                    cursor: pointer;
+
+                    &>span {
+                        @include icons(14px);
+
+                        &>svg {
+                            transition: 0.5s;
+                            @include icons(14px);
+                        }
+                    }
+
+                    &:hover {
+                        &>span svg {
+                            transition: 0.5s;
+                            color: $blue;
+                        }
+                    }
+                }
+
+                .actionBtns {
+                    position: absolute;
+                    top: 30px;
+                    right: -16px;
+                    width: 130px;
+                    z-index: 2;
+
+                    &>ul {
+                        @include radius(3px);
+                        @include inwidth(right, 100%);
+                        box-shadow: $anotherSh;
+                        background: $white;
+                        padding: 4px 0px;
+
+                        &>li {
+                            @include inwidth(left, 100%);
+                            @include font(12px, $med);
+                            line-height: 17px;
+                            padding: 4px 12px;
+                            @include box();
+                            cursor: pointer;
+                            transition: 0.5s;
+                            display: flex;
+                            align-items: center;
+
+                            &>a {
+                                color: darken($gray, 60%);
+
+                                &>svg {
+                                    @include icons(14px);
+                                    margin-right: 8px;
+                                }
+                            }
+
+                            &:hover {
+                                background: $drop;
+                                transition: 0.5s;
+                            }
+
+                            &>svg {
+                                @include icons(14px);
+                                margin-right: 8px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* -- popup style -- */
+.appPopWrapGlobalCategories {
+    @include inwidth(left, 100%);
+
+    .popCategoryName,
+    .popCategoryBody {
+        @include inwidth(left, 100%);
+    }
+
+    .popCategoryName {
+        margin-bottom: 10px;
+
+        &>span {
+            @include inwidth(left, auto);
+            color: $gray;
+            @include font(15px, $med);
+            margin-right: 14px;
+        }
+
+        &>p {
+            @include inwidth(left, auto);
+            color: $black;
+            @include font(15px, $med);
+        }
+    }
+
+    .popCategoryBody {
+        .categoryWrapList {
+            @include inwidth(left, 100%);
+            display: flex;
+            flex-wrap: wrap;
+
+            .categoryItem {
+                @include inwidth(left, auto);
+                background: #f4f5f7;
+                padding: 10px 14px 10px 20px;
+                @include radius(4px);
+                margin: 0px 10px 10px 0px;
+
+                &>p {
+                    @include font(14px, $med);
+                    @include inwidth(left, auto);
+                }
+
+                &>span {
+                    @include icons(16px);
+                    margin-left: 20px;
+                    cursor: pointer;
+                    color: lighten($gray, 10%);
+                    transition: 0.5s;
+
+                    &>svg {
+                        @include icons(16px);
+                    }
+
+                    &:hover {
+                        color: $black;
+                        transition: 0.5s;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.wrapperOfViewGlobalcat {
+    @include inwidth(left, 100%);
+
+    ul {
+        @include inwidth(left, 100%);
+
+        li {
+            background: $white;
+            @include inwidth(left, 32%);
+            box-shadow: $dropSub;
+            padding: 16px 20px;
+            @include box();
+            margin-right: 2%;
+            margin-top: 20px;
+            @include radius(3px);
+
+            &:nth-child(3n + 3) {
+                margin-right: 0px;
+            }
+
+            &:nth-child(1),
+            &:nth-child(2),
+            &:nth-child(3) {
+                margin-top: 0px;
+            }
+
+            h4,
+            p,
+            .appdateItem {
+                @include inwidth(left, 100%);
+            }
+
+            em {
+                @include inwidth(left, auto);
+                @include font(11px, $med);
+                font-style: normal;
+                margin-bottom: 10px;
+            }
+
+            h4 {
+                margin-bottom: 2px;
+                @include font(16px, $smed);
+            }
+
+            .appdateItem {
+                margin-top: 10px;
+
+                p {
+                    color: darken($gray, 30%);
+                    @include font(13px, $med);
+                    margin-top: 3px;
+
+                    &>span {
+                        float: left;
+                        width: 100px;
+                    }
+                }
+            }
+
+
+            .active {
+                @include inwidth(right, auto);
+                padding: 6px 12px;
+                @include font(11px, $bold);
+                text-transform: uppercase;
+                color: $active;
+                @include radius(4px);
+                background: $notigreenlight;
+            }
+        }
+    }
+}

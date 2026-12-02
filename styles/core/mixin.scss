@@ -1,0 +1,72 @@
+@import "../core/fonts.scss";
+
+
+/* @usage: fonts */
+@mixin font($size, $weight) {
+    font-family: $font;
+    font-size: $size;
+    font-weight: $weight;
+}
+
+/* @usage: text height */
+@mixin lheight($size) {
+    height: $size;
+    line-height: $size;
+}
+
+/* @usage: width */
+@mixin inwidth($left, $width) {
+    float: $left;
+    width: $width;
+}
+
+/* @usage: icons */
+@mixin icons($size) {
+    float: left;
+    width: $size;
+    height: $size;
+}
+
+/* @usage: transition */
+@mixin transition($transition: 0.5s) {
+    transition: $transition;
+    -webkit-transition: $transition;
+}
+
+/* @usage: transform */
+@mixin transform($transform) {
+    transform: $transform;
+    -webkit-transform: $transform;
+}
+
+/* @usage: position */
+@mixin pos($position, $top: null, $right: null, $bottom: null, $left: null) {
+    position: $position;
+    top: $top;
+    right: $right;
+    bottom: $bottom;
+    left: $left;
+}
+
+@mixin absolute($args...) {
+    @include pos(absolute, $args...);
+}
+
+@mixin relative($args...) {
+    @include pos(relative, $args...);
+}
+
+@mixin fixed($args...) {
+    @include pos(fixed, $args...);
+}
+
+/* @usage: box */
+@mixin box() {
+    box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+}
+
+/* @usage: radius */
+@mixin radius($radius: 4px) {
+    border-radius: $radius;
+}

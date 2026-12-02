@@ -1,0 +1,161 @@
+.gGameListCover {
+    .appNewTableStruct {
+        @include inwidth(left, 100%);
+
+        .appTableHead {
+            @include inwidth(left, 100%);
+            padding: 10px 20px;
+            @include box();
+
+            .appHeadCname {
+                @include inwidth(left, 40%);
+            }
+
+            .appHeadCvalue {
+                @include inwidth(left, 60%);
+            }
+
+            .appHeadCname,
+            .appHeadCvalue {
+                color: $gray;
+                @include font(13px, $smed);
+                text-transform: uppercase;
+            }
+        }
+    }
+
+    .appTableBody {
+        @include inwidth(left, 100%);
+
+        .appTableRowItem {
+            background: $white;
+            @include inwidth(left, 100%);
+            padding: 16px 20px;
+            @include box();
+            border: 1px solid #EBECF0;
+            margin-top: -1px;
+            display: flex;
+            align-items: center;
+
+            .appHeadCname {
+                @include inwidth(left, 40%);
+                @include font(14px, $smed);
+                color: darken($gray, 50%);
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+
+            .appHeadCvalue {
+                @include inwidth(left, 60%);
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+
+                .moreDataItem {
+                    @include inwidth(left, auto);
+
+                    ul {
+                        @include inwidth(left, auto);
+
+                        li {
+                            @include inwidth(left, auto);
+                            @include font(13px, $med);
+                            @include radius(4px);
+                            background: #f4f5f7;
+                            padding: 8px 17px;
+                            margin-right: 6px;
+                        }
+                    }
+
+                    &>span {
+                        @include inwidth(left, auto);
+                        @include font(13px, $smed);
+                        background: #fafbfb;
+                        @include radius(4px);
+                        padding: 8px 14px;
+                        margin-left: 20px;
+                        cursor: pointer;
+                        transition: 0.5s;
+
+                        &:hover {
+                            color: $white;
+                            background: $black;
+                            transition: 0.5s;
+                        }
+                    }
+                }
+
+                .listHoverItem {
+                    @include inwidth(right, auto);
+                    cursor: pointer;
+
+                    &>span {
+                        @include icons(14px);
+
+                        &>svg {
+                            transition: 0.5s;
+                            @include icons(14px);
+                        }
+                    }
+
+                    &:hover {
+                        &>span svg {
+                            transition: 0.5s;
+                            color: $blue;
+                        }
+                    }
+                }
+
+                .actionBtns {
+                    position: absolute;
+                    top: 30px;
+                    right: -16px;
+                    width: 130px;
+                    z-index: 2;
+
+                    &>ul {
+                        @include radius(3px);
+                        @include inwidth(right, 100%);
+                        box-shadow: $anotherSh;
+                        background: $white;
+                        padding: 4px 0px;
+
+                        &>li {
+                            @include inwidth(left, 100%);
+                            @include font(12px, $med);
+                            line-height: 17px;
+                            padding: 4px 12px;
+                            @include box();
+                            cursor: pointer;
+                            transition: 0.5s;
+                            display: flex;
+                            align-items: center;
+
+                            &>a {
+                                color: darken($gray, 60%);
+
+                                &>svg {
+                                    @include icons(14px);
+                                    margin-right: 8px;
+                                }
+                            }
+
+                            &:hover {
+                                background: $drop;
+                                transition: 0.5s;
+                            }
+
+                            &>svg {
+                                @include icons(14px);
+                                margin-right: 8px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

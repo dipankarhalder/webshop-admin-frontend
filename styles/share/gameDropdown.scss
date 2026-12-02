@@ -1,0 +1,65 @@
+.appGameSelectDropdown {
+    @include inwidth(left, 100%);
+
+    .appGameDrop {
+        @include inwidth(left, 100%);
+        padding: 0px 30px;
+        @include box();
+
+        .Dropdown-control {
+            border: 1px solid lighten($gray, 22%);
+            padding: 10px 10px 10px 18px;
+            @include radius(4px);
+
+            .Dropdown-placeholder {
+                float: left;
+                height: 20px;
+                line-height: 20px;
+                @include font(13px, $med);
+            }
+
+            .Dropdown-arrow-wrapper {
+                @include inwidth(right, 20px);
+                height: 20px;
+                margin-left: 8px;
+
+                &>svg {
+                    @include icons(20px);
+                }
+            }
+        }
+
+        .Dropdown-menu {
+            margin-top: 0px;
+            @include radius(4px);
+            border: 0px solid $trans;
+            box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.16);
+
+            .Dropdown-option {
+                @include font(13px, $med);
+
+                &.is-selected {
+                    background: $black;
+                    color: $white;
+                }
+            }
+        }
+    }
+}
+
+.selectGameBtn {
+    @include inwidth(left, 100%);
+    display: flex;
+    justify-content: center;
+
+    &>span {
+        @include inwidth(left, auto);
+        padding: 10px 20px;
+        background: $black;
+        @include font(14px, $reg);
+        color: $white;
+        @include radius(4px);
+        margin-top: 20px;
+        cursor: pointer;
+    }
+}

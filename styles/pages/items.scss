@@ -1,0 +1,1272 @@
+.inputComm {
+    @include radius(4px);
+    @include inwidth(left, calc(100% - 150px));
+    @include font(14px, $med);
+    padding: 7px 16px;
+    background: $adminBg;
+    border: 1px solid $trans;
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.117);
+
+    &.errorField {
+        border: 1px solid $red;
+        background: rgba(245, 0, 49, 0.08);
+    }
+}
+
+.itemDataSet {
+    .appTableHeader {
+        @include inwidth(left, 100%);
+        padding: 10px 20px;
+        @include box();
+
+        .tableGameName {
+            @include inwidth(left, 30%);
+        }
+
+        .tableGameId,
+        .tableAddDate,
+        .tableUpdateDate,
+        .tableStatus {
+            @include inwidth(left, 17.5%);
+        }
+
+        .tableGameName,
+        .tableGameId,
+        .tableAddDate,
+        .tableUpdateDate,
+        .tableStatus {
+            color: $gray;
+            @include font(13px, $smed);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+
+            &>svg {
+                width: 20px;
+                height: 20px;
+                margin-left: 10px;
+            }
+        }
+    }
+
+    .appTableBody {
+        @include inwidth(left, 100%);
+
+        .appTableRowItem {
+            background: $white;
+            @include inwidth(left, 100%);
+            padding: 10px 20px;
+            @include box();
+            border: 1px solid #EBECF0;
+            margin-top: -1px;
+            display: flex;
+            align-items: center;
+
+            .tableGameName {
+                @include inwidth(left, 30%);
+
+                &>a {
+                    @include inwidth(left, 100%);
+                    display: flex;
+                    align-items: center;
+                    color: darken($gray, 50%);
+
+                    &>span {
+                        @include icons(32px);
+                        background: #efefef;
+                        @include radius(50%);
+                        margin-right: 14px;
+                    }
+
+                    &>p {
+                        @include inwidth(left, calc(100% - 46px));
+                        @include font(13px, $smed);
+                        @include box();
+                        padding-right: 20px;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+
+                    &:hover {
+                        text-decoration: underline;
+                    }
+                }
+            }
+
+            .tableGameId,
+            .tableAddDate,
+            .tableUpdateDate,
+            .tableStatus {
+                @include inwidth(left, 17.5%);
+            }
+
+            .tableGameId,
+            .tableAddDate,
+            .tableUpdateDate,
+            .tableStatus {
+                @include font(13px, $reg);
+                @include box();
+                padding-right: 20px;
+            }
+
+            .tableGameId,
+            .tableAddDate,
+            .tableUpdateDate {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .tableUpdateDate {
+                p {
+                    float: left;
+                    padding: 4px 8px;
+                    @include radius(3px);
+
+                    &.free {
+                        @include font(13px, $smed);
+                        color: $notiblue;
+                        text-transform: uppercase;
+                        background: $notibluelight;
+                    }
+
+                    &.price {
+                        @include font(13px, $smed);
+                        text-transform: none;
+                        padding: 4px 0px;
+                    }
+                }
+            }
+
+            .tableStatus {
+                position: relative;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+
+                &>p {
+                    float: left;
+                    padding: 5px 10px;
+                    @include font(11px, $bold);
+                    @include radius(3px);
+                    text-transform: uppercase;
+                }
+
+                &.active p {
+                    color: $active;
+                    background: $notigreenlight;
+                }
+
+                &.inactive p {
+                    color: $notired;
+                    background: $notiredlight;
+                }
+
+                .listHoverItem {
+                    @include inwidth(right, auto);
+                    margin-top: 0px;
+                    cursor: pointer;
+
+                    &>span {
+                        @include icons(14px);
+
+                        &>svg {
+                            transition: 0.5s;
+                            @include icons(14px);
+                        }
+                    }
+
+                    &:hover {
+                        &>span svg {
+                            transition: 0.5s;
+                            color: $blue;
+                        }
+                    }
+                }
+
+                .actionBtns {
+                    position: absolute;
+                    top: 30px;
+                    right: -16px;
+                    width: 130px;
+                    z-index: 2;
+
+                    &>ul {
+                        @include radius(3px);
+                        @include inwidth(right, 100%);
+                        box-shadow: $anotherSh;
+                        background: $white;
+                        padding: 4px 0px;
+
+                        &>li {
+                            @include inwidth(left, 100%);
+                            @include font(12px, $med);
+                            line-height: 17px;
+                            padding: 4px 12px;
+                            @include box();
+                            cursor: pointer;
+                            transition: 0.5s;
+                            display: flex;
+                            align-items: center;
+
+                            &>a,
+                            &>span {
+                                color: darken($gray, 60%);
+
+                                &>svg {
+                                    @include icons(14px);
+                                    margin-right: 8px;
+                                }
+                            }
+
+                            &:hover {
+                                background: $drop;
+                                transition: 0.5s;
+                            }
+
+                            &>svg {
+                                @include icons(14px);
+                                margin-right: 8px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* add bundle */
+.appItemsFormCoverMain {
+    background: $adminBg;
+    padding: 18px 16px 12px;
+    @include radius(4px);
+    margin-bottom: 20px;
+    @include inwidth(left, 100%);
+
+    .formItemsCoverPage {
+        @include inwidth(left, 100%);
+        padding: 0px 16px 12px;
+
+        .pageItemsHeading {
+            @include inwidth(left, 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+
+            .pageHeadingbrdcm {
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+
+                h2 {
+                    @include inwidth(left, auto);
+                    @include font(14px, $smed);
+                    margin-right: 26px;
+                    color: $black;
+                }
+
+                .appBradecum {
+                    @include inwidth(left, auto);
+                    @include font(10px, $med);
+                    color: darken($gray, 30%);
+                    margin-top: 2px;
+
+                    a {
+                        @include font(13px, $med);
+                        color: darken($gray, 50%);
+                    }
+                }
+            }
+
+
+            .headerLinkApp {
+                @include inwidth(right, auto);
+                @include font(11px, $smed);
+                color: $black;
+                margin-top: 1px;
+            }
+        }
+
+        .pageItemsFormBody {
+            @include inwidth(left, 100%);
+            display: flex;
+            justify-content: center;
+
+            form {
+                @include inwidth(left, 560px);
+
+                .formRowDivider {
+                    border-top: 1px dotted lighten($gray, 20%);
+                    @include inwidth(left, 100%);
+                    background: $white;
+                    padding: 10px 40px 40px;
+                    @include box();
+
+                    &:first-child {
+                        border-top: 0px solid $trans;
+                    }
+
+                    .fromHeading {
+                        @include inwidth(left, 100%);
+                        margin-top: 20px;
+
+                        h4 {
+                            @include inwidth(left, 120px);
+                            text-transform: uppercase;
+                            @include font(11px, $smed);
+                            color: $black;
+                            margin-bottom: 30px;
+                            text-align: right;
+                            padding-right: 16px;
+                            @include box();
+                        }
+                    }
+
+                    .formBody {
+                        @include inwidth(left, 100%);
+                        @include radius(5px);
+
+                        .sectionFormItems {
+                            @include inwidth(left, 100%);
+
+                            label {
+                                @include inwidth(left, 100%);
+                                margin-bottom: 20px;
+                                display: flex;
+                                align-items: center;
+
+                                &:last-child {
+                                    margin-bottom: 0px;
+                                }
+
+                                &>span {
+                                    @include inwidth(left, 130px);
+                                    @include font(12px, $med);
+                                    color: darken($gray, 8%);
+                                    text-align: right;
+                                    padding-right: 16px;
+                                    @include box();
+                                }
+
+                                p.errorMsg {
+                                    @include inwidth(left, 100%);
+                                    @include font(13px, $reg);
+                                    margin-top: 3px;
+                                    color: $red;
+                                }
+                            }
+
+                            input[type="text"],
+                            input[type="file"],
+                            input[type="email"],
+                            input[type="password"] {
+                                @extend .inputComm;
+                                height: 40px;
+                                line-height: 40px;
+                            }
+
+                            input[type="file"] {
+                                line-height: 25px;
+                            }
+
+                            select {
+                                @extend .inputComm;
+                                height: 40px;
+                                line-height: 40px;
+                            }
+
+                            textarea {
+                                @extend .inputComm;
+                                height: 100px;
+                                line-height: 20px;
+                                resize: none;
+                            }
+
+                            .priceSectionItems {
+                                @include inwidth(right, calc(100% - 130px));
+
+                                ul {
+                                    @include inwidth(left, 100%);
+
+                                    li {
+                                        border: 1px solid lighten($gray, 26%);
+                                        @include radius(4px);
+                                        @include inwidth(left, calc(50% - 5px));
+                                        padding: 8px 10px;
+                                        @include box();
+                                        margin-left: 10px;
+                                        cursor: pointer;
+
+                                        &:first-child {
+                                            margin-left: 0px;
+                                        }
+
+                                        &>span {
+                                            @include icons(20px);
+                                            @include radius(50%);
+                                            background: $adminBg;
+                                            margin-right: 10px;
+                                            box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.117);
+                                        }
+
+                                        &>p {
+                                            height: 20px;
+                                            line-height: 20px;
+                                            @include inwidth(left, auto);
+                                            @include font(12px, $med);
+                                        }
+
+                                        &.activePriceOption {
+                                            border: 1px solid lighten($gray, 6%);
+
+                                            &>span {
+                                                position: relative;
+                                                background: darken($adminBg, 6%);
+                                                box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.574);
+
+                                                &:after {
+                                                    content: "";
+                                                    position: absolute;
+                                                    top: 5px;
+                                                    left: 5px;
+                                                    width: 10px;
+                                                    height: 10px;
+                                                    background: $black;
+                                                    @include radius(50%);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                .appFreeOptions {
+                                    @include inwidth(left, 100%);
+                                    color: lighten($gray, 10%);
+                                    text-align: center;
+                                    margin-top: 20px;
+                                    padding: 40px 16px;
+                                    background: $adminBg;
+                                    @include font(13px, $med);
+                                    @include radius(4px);
+                                    border: 1px solid $trans;
+                                    box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.117);
+                                }
+
+                                .appPaidOptionInItems {
+                                    @include inwidth(left, 100%);
+                                    margin-top: 20px;
+
+                                    &>p {
+                                        @include inwidth(left, 100%);
+                                        @include font(13px, $med);
+                                        margin-bottom: 20px;
+                                        line-height: 20px;
+                                    }
+
+                                    .appActualPrice,
+                                    .appVirtualPrice {
+                                        @include inwidth(left, 100%);
+                                    }
+
+                                    .appActualPrice {
+                                        .appCheckSection {
+                                            @include inwidth(left, 100%);
+                                            margin-bottom: 20px;
+                                        }
+
+                                        .appDefaultCurrency {
+                                            @include inwidth(left, 100%);
+                                            padding-bottom: 20px;
+                                            margin-bottom: 40px;
+                                            border-bottom: 1px solid $drop;
+
+                                            .appDefaultSelect {
+                                                @include inwidth(left, 100%);
+                                                margin-bottom: 20px;
+
+                                                &>p {
+                                                    @include inwidth(left, 100%);
+                                                    @include font(12px, $med);
+                                                    margin-bottom: 4px;
+                                                    line-height: 20px;
+                                                }
+                                            }
+
+                                            .appCurrencySelectItem {
+                                                @include inwidth(left, 100%);
+
+                                                &>p {
+                                                    @include inwidth(left, 100%);
+                                                    @include font(12px, $med);
+                                                    margin-bottom: 4px;
+                                                    line-height: 20px;
+                                                }
+
+                                                .appListCurrency {
+                                                    @include inwidth(left, 100%);
+                                                    position: relative;
+
+                                                    .appAddCurrencyItem {
+                                                        position: absolute;
+                                                        right: 0px;
+                                                        top: 0px;
+                                                        width: 40px;
+                                                        height: 40px;
+                                                        background: $drop;
+                                                        @include radius(4px);
+                                                        display: flex;
+                                                        cursor: pointer;
+                                                        align-items: center;
+                                                        justify-content: center;
+
+                                                        &>svg {
+                                                            @include icons(20px);
+                                                        }
+                                                    }
+
+                                                    .appCurrencyItem {
+                                                        @include inwidth(left, 100%);
+                                                        margin-bottom: 10px;
+
+                                                        select {
+                                                            width: 40%;
+                                                            margin-right: 10px;
+                                                        }
+
+                                                        input[type="text"] {
+                                                            width: 30%;
+                                                            margin-right: 10px;
+                                                        }
+
+                                                        label.appPriceCheckBox {
+                                                            @include inwidth(left, 30px);
+                                                            display: inline;
+                                                            margin-bottom: 0px;
+                                                            margin-top: 9px;
+                                                            margin-right: 4px;
+
+                                                            input[type="radio"] {
+                                                                @include icons(22px);
+                                                            }
+                                                        }
+
+                                                        .appRemoveCurrencyItem {
+                                                            @include icons(40px);
+                                                            float: right;
+                                                            background: $drop;
+                                                            @include radius(4px);
+                                                            display: flex;
+                                                            align-items: center;
+                                                            justify-content: center;
+                                                            cursor: pointer;
+
+                                                            &>svg {
+                                                                @include icons(20px);
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    .appVirtualPrice {
+                                        margin-top: 20px;
+
+                                        .appCheckSection {
+                                            @include inwidth(left, 100%);
+                                            margin-bottom: 20px;
+                                        }
+
+                                        .appCurrencySelectItem {
+                                            @include inwidth(left, 100%);
+
+                                            &>p {
+                                                @include inwidth(left, 100%);
+                                                @include font(12px, $med);
+                                                margin-bottom: 4px;
+                                                line-height: 20px;
+                                            }
+
+                                            .appListCurrency {
+                                                @include inwidth(left, 100%);
+                                                position: relative;
+
+                                                .appAddCurrencyItem {
+                                                    position: absolute;
+                                                    right: 0px;
+                                                    top: 0px;
+                                                    width: 40px;
+                                                    height: 40px;
+                                                    background: $drop;
+                                                    @include radius(4px);
+                                                    display: flex;
+                                                    cursor: pointer;
+                                                    align-items: center;
+                                                    justify-content: center;
+
+                                                    &>svg {
+                                                        @include icons(20px);
+                                                    }
+                                                }
+
+                                                .appCurrencyItem {
+                                                    @include inwidth(left, 100%);
+                                                    margin-bottom: 10px;
+
+                                                    select {
+                                                        width: 45%;
+                                                        margin-right: 10px;
+                                                    }
+
+                                                    input {
+                                                        width: 36%;
+                                                        margin-right: 10px;
+                                                    }
+
+                                                    .appRemoveCurrencyItem {
+                                                        @include icons(40px);
+                                                        background: $drop;
+                                                        @include radius(4px);
+                                                        display: flex;
+                                                        align-items: center;
+                                                        justify-content: center;
+                                                        cursor: pointer;
+
+                                                        &>svg {
+                                                            @include icons(20px);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        .sectionFormAttr {
+                            @include inwidth(left, 100%);
+                            margin-bottom: 16px;
+
+                            label {
+                                @include inwidth(left, 100%);
+                                margin-bottom: 20px;
+                                display: flex;
+                                align-items: center;
+
+                                &:last-child {
+                                    margin-bottom: 0px;
+                                }
+
+                                &>span {
+                                    @include inwidth(left, 130px);
+                                    @include font(12px, $med);
+                                    color: darken($gray, 8%);
+                                    text-align: right;
+                                    padding-right: 16px;
+                                    @include box();
+                                }
+                            }
+
+                            select {
+                                @extend .inputComm;
+                                width: calc(50% - 65px);
+                                margin-right: 10px;
+                                height: 40px;
+                                line-height: 40px;
+                            }
+
+                            .appAttrNameDetails {
+                                @extend .inputComm;
+                                width: calc(50% - 65px);
+                                height: 40px;
+                                line-height: 24px;
+                                cursor: not-allowed;
+                            }
+                        }
+
+                        .appAttrItemSelectItem {
+                            @include inwidth(left, 100%);
+
+                            &>p {
+                                @include inwidth(left, 130px);
+                                @include font(12px, $med);
+                                color: darken($gray, 8%);
+                                text-align: right;
+                                padding-right: 16px;
+                                margin-top: 12px;
+                                @include box();
+                            }
+
+                            .appListAttr {
+                                @include inwidth(left, calc(100% - 130px));
+                                position: relative;
+
+                                .appAddAttrItem {
+                                    position: absolute;
+                                    right: 0px;
+                                    top: 0px;
+                                    width: 40px;
+                                    height: 40px;
+                                    background: $drop;
+                                    @include radius(4px);
+                                    display: flex;
+                                    cursor: pointer;
+                                    align-items: center;
+                                    justify-content: center;
+
+                                    &>svg {
+                                        @include icons(20px);
+                                    }
+                                }
+
+                                .appAttrItem {
+                                    @include inwidth(left, 100%);
+                                    margin-bottom: 10px;
+
+                                    select {
+                                        @extend .inputComm;
+                                        height: 40px;
+                                        line-height: 40px;
+                                        width: 45%;
+                                        margin-right: 10px;
+                                    }
+
+                                    input {
+                                        @extend .inputComm;
+                                        height: 40px;
+                                        line-height: 40px;
+                                        width: 36%;
+                                        margin-right: 10px;
+                                    }
+
+                                    .appRemoveAttrItem {
+                                        @include icons(40px);
+                                        background: $drop;
+                                        @include radius(4px);
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        cursor: pointer;
+
+                                        &>svg {
+                                            @include icons(20px);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        h4 {
+                            @include inwidth(left, 100%);
+                            @include font(15px, $med);
+                            height: 24px;
+                            line-height: 24px;
+                            margin-bottom: 20px;
+
+                            &>span {
+                                @include radius(50%);
+                                line-height: 24px;
+                                text-align: center;
+                                @include icons(24px);
+                                @include font(13px, $reg);
+                                background: $black;
+                                color: $white;
+                                margin-right: 10px;
+                            }
+
+                            &.activeTabItem {
+                                color: $dgreen;
+
+                                &>span {
+                                    background: $dgreen;
+                                }
+                            }
+
+                            p {
+                                @include inwidth(left, auto);
+                            }
+                        }
+
+                        .extTableCover {
+                            @include inwidth(left, calc(100% - 34px));
+                            background: lighten(#edf1f6, 3.6%);
+                            @include radius(4px);
+                            margin-bottom: 30px;
+                            margin-left: 34px;
+
+                            .extHeadCover {
+                                @include inwidth(left, 100%);
+                                background: #edf1f6;
+                                padding: 14px 20px;
+                                @include radius(4px 4px 0px 0px);
+                                @include box();
+
+                                p {
+                                    float: left;
+                                    @include font(13px, $med);
+                                    text-transform: uppercase;
+
+                                    &:first-child {
+                                        width: 30%;
+                                    }
+
+                                    &:last-child {
+                                        width: 70%;
+                                    }
+                                }
+                            }
+
+                            .extRowCover {
+                                @include inwidth(left, 100%);
+                                @include box();
+                                padding: 14px 20px;
+
+                                p {
+                                    float: left;
+                                    @include font(15px, $reg);
+
+                                    &:first-child {
+                                        width: 30%;
+                                    }
+
+                                    &:last-child {
+                                        width: 70%;
+                                    }
+                                }
+                            }
+                        }
+
+                        .displayTabDetails {
+                            @include inwidth(left, calc(100% - 34px));
+                            @include radius(4px);
+                            @include box();
+                            background: #edf1f6;
+                            padding: 20px 30px;
+                            margin-left: 34px;
+                            margin-bottom: 40px;
+
+                            &>p {
+                                @include inwidth(left, 100%);
+                                @include font(16px, $med);
+                                margin-bottom: 10px;
+
+                                &>span {
+                                    @include font(16px, $reg);
+                                    margin-right: 10px;
+                                }
+
+                                &:last-child {
+                                    margin-bottom: 0px;
+                                }
+                            }
+                        }
+
+                        .itemAttrAdd {
+                            @include inwidth(left, calc(100% - 34px));
+                            margin-left: 34px;
+
+                            &>label {
+                                float: left;
+                                margin-left: auto !important;
+                                margin-bottom: 10px !important;
+
+                                &:nth-child(1) {
+                                    width: calc(36% - 16px) !important;
+                                    margin-right: 16px !important;
+                                }
+
+                                &:nth-child(2) {
+                                    width: calc(64% - 60px) !important;
+                                    margin-right: 16px !important;
+                                }
+                            }
+
+                            &.labelName {
+                                &>span {
+                                    @include inwidth(left, 100%);
+                                    @include font(13px, $reg);
+                                    margin-bottom: 4px;
+                                }
+
+                                &>label {
+                                    &:nth-child(2) {
+                                        width: calc(36% - 16px) !important;
+                                        margin-right: 16px !important;
+                                    }
+
+                                    &:nth-child(3) {
+                                        width: calc(64% - 60px) !important;
+                                        margin-right: 16px !important;
+                                    }
+                                }
+                            }
+
+                            .plusIcon {
+                                @include inwidth(left, 44px);
+
+                                &>span {
+                                    @include radius(4px);
+                                    @include inwidth(left, 44px);
+                                    @include font(14px, $reg);
+                                    padding: 9px;
+                                    cursor: pointer;
+                                    background: #edf1f6;
+                                    border: 0px solid $trans;
+                                    box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%);
+                                    height: 44px;
+                                    line-height: 44px;
+
+                                    &>svg {
+                                        @include icons(26px);
+                                    }
+                                }
+                            }
+
+                            .plusExtendIcon {
+                                padding: 40px 36px;
+                                @include radius(4px);
+                                @include inwidth(left, 100%);
+                                @include font(14px, $reg);
+                                background: #edf1f6;
+                                border: 0px solid $trans;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+                        }
+
+                        .radioBtns {
+                            @include inwidth(left, 100%);
+
+                            &>span {
+                                @include inwidth(left, calc(100% - 34px));
+                                @include font(13px, $reg);
+                                margin-bottom: 4px;
+                                margin-left: 34px;
+                            }
+
+                            label {
+                                @include inwidth(left, auto);
+                                margin-right: 16px;
+
+                                input[type="radio"] {
+                                    display: none;
+                                }
+
+                                &>span {
+                                    @include radius(50%);
+                                    height: 24px;
+                                    @include inwidth(left, 24px);
+                                    background: #edf1f6;
+                                    border: 0px solid $trans;
+                                    box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%);
+                                    position: relative;
+
+                                    &:after {
+                                        content: "";
+                                        position: absolute;
+                                        left: 6px;
+                                        top: 6px;
+                                        width: 12px;
+                                        height: 12px;
+                                        @include radius(50%);
+                                        background: $black;
+                                    }
+                                }
+
+                                p {
+                                    @include inwidth(left, auto);
+                                    @include font(14px, $reg);
+                                    margin-left: 8px;
+                                    height: 24px;
+                                    line-height: 24px;
+                                }
+                            }
+                        }
+
+                        .checkBtns {
+                            @include inwidth(left, 100%);
+
+                            &>span {
+                                @include inwidth(left, 100%);
+                                @include font(13px, $reg);
+                                margin-bottom: 4px;
+                            }
+
+                            label {
+                                @include inwidth(left, auto);
+
+                                input[type="checkbox"] {
+                                    display: none;
+                                }
+
+                                &>span {
+                                    @include radius(4px);
+                                    height: 24px;
+                                    @include inwidth(left, 24px);
+                                    background: #edf1f6;
+                                    border: 0px solid $trans;
+                                    box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%);
+                                    position: relative;
+
+                                    &:after {
+                                        content: "";
+                                        position: absolute;
+                                        left: 6px;
+                                        top: 6px;
+                                        width: 12px;
+                                        height: 12px;
+                                        @include radius(3px);
+                                        background: $black;
+                                    }
+                                }
+
+                                p {
+                                    @include inwidth(left, auto);
+                                    @include font(14px, $reg);
+                                    margin-left: 8px;
+                                    height: 24px;
+                                    line-height: 24px;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+        }
+    }
+}
+
+.appFormBtn {
+    @include inwidth(left, 100%);
+    background: $white;
+    padding: 15px 20px;
+    @include box();
+
+    button {
+        margin-left: 150px;
+        @include inwidth(left, auto);
+        background: $black;
+        border: 0px solid $trans;
+        padding: 13px 30px;
+        @include radius(4px);
+        color: $white;
+        cursor: pointer;
+        @include font(12px, $med);
+        text-transform: uppercase;
+    }
+
+    .add-btnload {
+        margin-left: 150px;
+        @include inwidth(left, auto);
+        background: darken($gray, 30%);
+        border: 0px solid $trans;
+        padding: 12px 20px;
+        @include radius(4px);
+        color: $white;
+        cursor: pointer;
+        @include font(12px, $med);
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        cursor: not-allowed;
+
+        &>svg {
+            @include icons(20px);
+            margin-right: 10px;
+            animation: spin 2s linear infinite;
+        }
+    }
+}
+
+.appUploadItem {
+    @include inwidth(left, 580px);
+    padding: 30px;
+    @include box();
+    background: $white;
+
+    h5 {
+        @include inwidth(left, 100%);
+        @include font(13px, $med);
+        color: darken($gray, 8%);
+        margin-bottom: 10px;
+    }
+
+    .formRowDivider {
+        @include inwidth(left, 100%);
+        margin-bottom: 30px;
+
+        .uploadImg {
+            @include inwidth(left, 100%);
+
+            .uploadImageWrapper {
+                @include inwidth(left, 100%);
+                text-align: center;
+
+                .uploadLeftItem {
+                    @include inwidth(left, 100%);
+                    margin-bottom: 30px;
+
+                    &>p {
+                        @include inwidth(left, 100%);
+                        text-align: right;
+                        @include font(11px, $smed);
+                        height: 20px;
+                        line-height: 20px;
+                        margin-bottom: 10px
+                    }
+
+                    .uploadBtnArea {
+                        @include inwidth(left, 100%);
+                        @include radius(4px);
+                        border: 1px dashed $gray;
+                        padding: 16px 10px;
+                        margin-bottom: 4px;
+                        @include box();
+                        cursor: pointer;
+                        background: #f8f8f8;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+
+                        &>svg {
+                            @include icons(24px);
+                            margin-right: 10px;
+                        }
+
+                        &>p {
+                            @include font(13px, $smed);
+                            height: 24px;
+                            line-height: 24px;
+                        }
+                    }
+
+                    .imageDeleteBtn {
+                        @include inwidth(left, auto);
+                        position: relative;
+                        margin-top: 40px;
+                        padding: 10px 16px;
+                        background: lighten($gray, 24%);
+                        color: $black;
+                        @include font(13px, $med);
+                        cursor: pointer;
+                        @include radius(40px);
+
+                        &>svg {
+                            @include icons(16px);
+                            margin-right: 10px;
+                        }
+                    }
+
+                    .imgErrorMsg {
+                        @include inwidth(left, 100%);
+
+                        &>span {
+                            @include inwidth(left, 100%);
+                            @include font(12px, $med);
+                            text-align: center;
+                            color: $red;
+                            margin-top: 10px;
+                        }
+                    }
+                }
+
+                .imageListCover {
+                    @include inwidth(left, 100%);
+                    display: flex;
+                    flex-wrap: wrap;
+
+                    .imageItem {
+                        @include inwidth(left, 100%);
+                        margin-top: auto;
+                        margin-bottom: 10px;
+                        position: relative;
+                        overflow: hidden;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+
+                        .imagDivSec {
+                            @include inwidth(left, 80%);
+                            display: flex;
+                            align-items: center;
+
+                            &>img {
+                                @include inwidth(left, 100px);
+                                border: 1px solid lighten($gray, 20%);
+                                height: auto;
+                                margin-right: 10px;
+                            }
+
+                            &>p {
+                                @include font(13px, $med);
+                                text-align: left;
+                                white-space: nowrap;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                            }
+                        }
+
+                        .imageItemBtnWrapper {
+                            @include inwidth(right, auto);
+
+                            &>span {
+                                @include icons(30px);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                margin-left: 4px;
+                                @include radius(50%);
+                                cursor: pointer;
+                                color: $black;
+
+                                &:first-child {
+                                    margin-left: 0px;
+                                }
+
+                                &>svg {
+                                    @include icons(15px);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            .appImgRow {
+                @include inwidth(left, auto);
+                position: relative;
+                margin-top: 40px;
+                left: 50%;
+                padding: 10px 16px;
+                background: $black;
+                color: $white;
+                @include font(13px, $med);
+                transform: translateX(-50%);
+                cursor: pointer;
+                @include radius(4px);
+            }
+        }
+    }
+
+    .uploadBtnFinal {
+        @include inwidth(left, 100%);
+        display: flex;
+        justify-content: center;
+
+        &>span {
+            @include font(13px, $med);
+            padding: 11px 18px;
+            background: $black;
+            color: $white;
+            cursor: pointer;
+            @include radius(4px);
+        }
+    }
+}

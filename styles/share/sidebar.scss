@@ -1,0 +1,241 @@
+.sideBarInformation {
+    @include inwidth(left, 270px);
+    height: 100vh;
+    @include fixed();
+    background: $sidebar;
+
+    .adminLogo {
+        @include inwidth(left, 100%);
+        padding: 10px 20px;
+        cursor: pointer;
+        @include box();
+        margin-bottom: 50px;
+
+        a {
+            @include inwidth(left, auto);
+
+            &>span {
+                position: relative;
+                @include inwidth(left, 100px);
+                height: 38px;
+
+                img {
+                    @include inwidth(left, 100%);
+                }
+            }
+        }
+    }
+
+    &>ul {
+        @include inwidth(left, 100%);
+
+        &>li {
+            @include inwidth(left, 100%);
+            margin-bottom: 10px;
+
+            .appMainMenu {
+                @include inwidth(left, 100%);
+
+                .appMainMenuHeading {
+                    @include inwidth(left, 100%);
+                    padding: 10px 20px;
+                    cursor: pointer;
+                    @include box();
+
+                    &>span {
+                        @include inwidth(left, auto);
+                        margin-right: 10px;
+                        text-align: center;
+
+                        &>svg {
+                            color: $authbg;
+                            @include icons(20px);
+                            position: relative;
+                            transition: 0.5s;
+                        }
+                    }
+
+                    &>em {
+                        @include inwidth(right, auto);
+                        margin-left: 10px;
+                        text-align: center;
+
+                        &>svg {
+                            color: $authbg;
+                            @include icons(20px);
+                            transition: 0.5s;
+                        }
+                    }
+
+                    &>p {
+                        @include inwidth(left, auto);
+                        @include font(14px, $smed);
+                        text-align: center;
+                        color: $authbg;
+                        transition: 0.5s;
+                        height: 20px;
+                        line-height: 20px;
+                    }
+
+                    &:hover {
+
+                        &>span>svg,
+                        p {
+                            color: $white;
+                            transition: 0.5s;
+                        }
+                    }
+
+                    &.actvItem {
+                        background: darken($sidebar, 4%);
+
+                        &>span>svg,
+                        &>em>svg,
+                        &>p {
+                            color: $white;
+                        }
+                    }
+                }
+
+                .appMainMenuBody {
+                    @include inwidth(left, 100%);
+                    padding-left: 70px;
+                    position: relative;
+                    background: darken($sidebar, 2%);
+
+                    &:after {
+                        content: "";
+                        position: absolute;
+                        top: 0px;
+                        left: 51px;
+                        height: calc(100% - 18px);
+                        width: 1px;
+                        background: darken($authbg, 20%);
+                    }
+
+                    &>ul {
+                        @include inwidth(left, 100%);
+
+                        &>li {
+                            @include inwidth(left, 100%);
+                            position: relative;
+
+                            &:after {
+                                content: "";
+                                position: absolute;
+                                top: 50%;
+                                left: -18px;
+                                height: 1px;
+                                width: 12px;
+                                background: darken($authbg, 20%);
+                                margin-top: -1px;
+                            }
+
+                            &>a {
+                                @include inwidth(left, 100%);
+                                padding: 10px 0px;
+
+                                p {
+                                    @include inwidth(left, auto);
+                                    @include font(13px, $smed);
+                                    text-align: center;
+                                    color: $authbg;
+                                    transition: 0.5s;
+                                }
+                            }
+
+                            &:hover a,
+                            &.active a {
+                                p {
+                                    color: $white;
+                                    transition: 0.5s;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            .appMainLogoutMenu {
+                @include inwidth(left, 100%);
+                padding: 10px 20px;
+                cursor: pointer;
+                @include box();
+
+                &>span {
+                    @include inwidth(left, auto);
+                    margin-right: 10px;
+                    text-align: center;
+
+                    &>svg {
+                        color: $authbg;
+                        @include icons(20px);
+                        position: relative;
+                        transition: 0.5s;
+                    }
+                }
+
+                &>p {
+                    @include inwidth(left, auto);
+                    @include font(14px, $med);
+                    text-align: center;
+                    color: $authbg;
+                    transition: 0.5s;
+                    height: 20px;
+                    line-height: 20px;
+                }
+
+                &:hover {
+
+                    &>span>svg,
+                    p {
+                        color: $white;
+                        transition: 0.5s;
+                    }
+                }
+            }
+
+            &>a.appMainMenuOnlylink {
+                @include inwidth(left, 100%);
+                padding: 10px 20px;
+                cursor: pointer;
+                @include box();
+
+                &>span {
+                    @include inwidth(left, auto);
+                    margin-right: 10px;
+                    text-align: center;
+
+                    &>svg {
+                        color: $authbg;
+                        @include icons(20px);
+                        position: relative;
+                        left: 50%;
+                        transition: 0.5s;
+                        transform: translateX(-50%);
+                    }
+                }
+
+                p {
+                    @include inwidth(left, auto);
+                    @include font(14px, $med);
+                    text-align: center;
+                    color: $authbg;
+                    transition: 0.5s;
+                    height: 20px;
+                    line-height: 20px;
+                }
+            }
+
+            &:hover a.appMainMenuOnlylink,
+            &.active a.appMainMenuOnlylink {
+
+                &>span>svg,
+                p {
+                    color: $white;
+                    transition: 0.5s;
+                }
+            }
+        }
+    }
+}

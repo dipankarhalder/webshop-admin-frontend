@@ -1,0 +1,47 @@
+.adminLoading {
+    @include inwidth(left, 100%);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background: {
+        image: url("../../public/images/bgHomePage.jpg");
+        size: cover;
+        position: center;
+    }
+
+    .logoLoading {
+        @include inwidth(left, 168px);
+        margin-bottom: 50px;
+    }
+
+    p {
+        @include font(18px, $med);
+        color: $white;
+        line-height: 30px;
+        text-align: center;
+    }
+
+    .loadingBar {
+        @include inwidth(left, 180px);
+        margin-top: 40px;
+        height: 4px;
+        position: relative;
+        @include radius(20px);
+        background: rgba(255, 255, 255, 0.2);
+
+        &>span {
+            @include inwidth(left, 0px);
+            background: $white;
+            height: 4px;
+            transition: 2s;
+
+            &.activeLoading {
+                transition: 2s;
+                @include inwidth(left, 100%);
+            }
+        }
+    }
+}

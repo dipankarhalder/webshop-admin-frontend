@@ -1,0 +1,14 @@
+.inputComm {
+    @include radius(4px);
+    @include inwidth(left, calc(100% - 150px));
+    @include font(14px, $med);
+    padding: 7px 16px;
+    background: $adminBg;
+    border: 1px solid $trans;
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.117);
+
+    &.errorField {
+        border: 1px solid $red;
+        background: rgba(245, 0, 49, 0.08);
+    }
+}

@@ -1,0 +1,1 @@
+export const AddMesgNewAttribute = "Attribute has been added successfully.";

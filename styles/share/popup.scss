@@ -1,0 +1,537 @@
+.adminPopupCover {
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-wrap: wrap;
+    overflow: auto;
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    background: rgba(9, 30, 66, 0.54);
+
+    .adminPopupMainCover {
+        height: auto;
+        margin-top: 10rem;
+        background: $white;
+        @include radius(6px);
+        padding: 30px 40px;
+        @include box();
+        position: relative;
+        margin-bottom: 250px;
+
+        .adminPopupCloseBtn {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            cursor: pointer;
+            @include icons(24px);
+
+            &>svg {
+                @include icons(24px);
+                color: $gray;
+            }
+        }
+
+        .adminPopupHeading {
+            @include inwidth(left, 100%);
+            @include font(16px, $smed);
+            margin-bottom: 30px;
+        }
+
+        .adminPopupBody {
+            @include inwidth(left, 100%);
+        }
+    }
+}
+
+.appSuccessPopupForAdd {
+    @include inwidth(left, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    &>span {
+        @include inwidth(left, 100%);
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+
+        &>svg {
+            @include icons(50px);
+            color: $active;
+        }
+    }
+
+    h2 {
+        @include inwidth(left, auto);
+        @include font(20px, $smed);
+        margin-bottom: 20px;
+    }
+
+    p {
+        @include inwidth(left, auto);
+        @include font(14px, $med);
+        margin-bottom: 20px;
+    }
+
+    .appSuccessBtn {
+        margin-top: 40px;
+        margin-bottom: 20px;
+
+        a {
+            color: $white;
+            @include radius(4px);
+            background: $black;
+            padding: 10px 40px;
+            @include font(12px, $med);
+            text-transform: uppercase;
+        }
+    }
+}
+
+.appConfirmPopupForAdd {
+    @include inwidth(left, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    &>span {
+        @include inwidth(left, 100%);
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+
+        &>svg {
+            @include icons(50px);
+            color: $blue;
+        }
+    }
+
+    h2 {
+        @include inwidth(left, auto);
+        @include font(20px, $smed);
+        margin-bottom: 20px;
+    }
+
+    p {
+        @include inwidth(left, auto);
+        @include font(14px, $med);
+        margin-bottom: 20px;
+        text-align: center;
+        line-height: 24px;
+    }
+
+    .appSuccessBtn {
+        margin-top: 30px;
+        margin-bottom: 20px;
+
+        &>a {
+            color: $white;
+            @include radius(4px);
+            background: $black;
+            padding: 10px 26px;
+            border: 1px solid $black;
+            @include font(12px, $med);
+            text-transform: uppercase;
+        }
+
+        .submitBtn {
+            color: $white;
+            @include radius(4px);
+            background: $black;
+            padding: 10px 40px;
+            border: 1px solid $black;
+            @include font(12px, $med);
+            text-transform: uppercase;
+        }
+
+        .waitBtnSub {
+            color: $white;
+            @include radius(4px);
+            background: lighten($gray, 10%);
+            padding: 10px 40px;
+            border: 1px solid lighten($gray, 10%);
+            @include font(12px, $med);
+            text-transform: uppercase;
+        }
+
+        &>span {
+            color: $black;
+            @include radius(4px);
+            background: $white;
+            padding: 10px 26px;
+            border: 1px solid $black;
+            @include font(12px, $med);
+            text-transform: uppercase;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+    }
+}
+
+.appFormCategoryWrapper {
+    @include inwidth(left, 100%);
+
+    &>form {
+        &>.fieldItem {
+            @include inwidth(left, 100%);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+
+            &>span {
+                color: $gray;
+                @include font(13px, $med);
+                @include inwidth(left, 130px);
+                margin-bottom: 6px;
+            }
+
+            input[type="text"] {
+                @extend .inputComm;
+                width: calc(100% - 130px);
+                height: 44px;
+                line-height: 44px;
+            }
+
+            p.errorMsg {
+                @include inwidth(left, 100%);
+                @include font(13px, $reg);
+                margin-top: 3px;
+                color: $red;
+            }
+        }
+
+        &>.authBtn {
+            @include inwidth(left, auto);
+            border: 0px solid $trans;
+            text-align: center;
+            background: $black;
+            @include radius(4px);
+            color: $white;
+            cursor: pointer;
+            height: 40px;
+            padding: 0px 36px;
+            line-height: normal;
+            margin-top: 14px;
+            margin-left: 130px;
+            text-transform: none;
+            @include font(13px, $med);
+        }
+
+        &>.waitBtn {
+            @include inwidth(left, auto);
+            border: 0px solid $trans;
+            text-align: center;
+            background: darken($gray, 40%);
+            @include radius(4px);
+            color: $white;
+            height: 40px;
+            padding: 0px 26px;
+            line-height: normal;
+            margin-top: 14px;
+            margin-left: 130px;
+            text-transform: none;
+            @include font(13px, $med);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            &>svg {
+                @include icons(16px);
+                margin-right: 10px;
+                animation: spin 2s linear infinite;
+            }
+        }
+    }
+}
+
+.appAddValuesNow {
+    @include inwidth(left, 100%);
+    margin-top: 50px;
+    position: relative;
+
+    &>p {
+        color: $gray;
+        @include font(13px, $med);
+        @include inwidth(left, 130px);
+        margin-bottom: 6px;
+    }
+
+    .addNewItem {
+        position: absolute;
+        right: 0px;
+        top: 0px;
+        width: 40px;
+        height: 40px;
+        background: $drop;
+        @include radius(4px);
+        display: flex;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+
+        &>svg {
+            @include icons(20px);
+        }
+    }
+
+    .wrapperItemAttrInpoup {
+        @include inwidth(left, calc(100% - 136px));
+
+        .appGameCategory {
+            @include inwidth(left, 100%);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+
+            input[type="text"] {
+                width: calc(100% - 162px) important;
+                @extend .inputComm;
+                margin-right: 6px;
+                height: 40px;
+                line-height: 40px;
+            }
+
+            .appRemoveAttr {
+                @include icons(40px);
+                background: $drop;
+                @include radius(4px);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+
+                &>svg {
+                    @include icons(20px);
+                }
+            }
+        }
+    }
+}
+
+.appShowValueInCategory {
+    @include inwidth(left, 100%);
+
+    .appRowSelect,
+    .appRowValue {
+        @include inwidth(left, 100%);
+    }
+
+    .fieldItem {
+        @include inwidth(left, 100%);
+
+        &>span {
+            @include inwidth(left, 150px);
+            @include font(13px, $med);
+            color: darken($gray, 8%);
+            text-align: left;
+            padding-right: 16px;
+            @include box();
+            height: 40px;
+            line-height: 40px;
+        }
+
+        select {
+            @extend .inputComm;
+            height: 40px;
+            line-height: 40px;
+        }
+    }
+
+    .appRowValue {
+        margin-top: 10px;
+
+        &>span {
+            @include inwidth(left, 150px);
+            @include font(13px, $med);
+            color: darken($gray, 8%);
+            text-align: left;
+            padding-right: 16px;
+            @include box();
+            height: 40px;
+            line-height: 40px;
+        }
+
+        .addValuesItem {
+            @include inwidth(left, calc(100% - 150px));
+            position: relative;
+
+            .appAddCatItem {
+                position: absolute;
+                right: 0px;
+                top: 0px;
+                width: 40px;
+                height: 40px;
+                background: $drop;
+                @include radius(4px);
+                display: flex;
+                cursor: pointer;
+                align-items: center;
+                justify-content: center;
+
+                &>svg {
+                    @include icons(20px);
+                }
+            }
+
+            .wrapperItemAttrInpoup {
+                @include inwidth(left, 100%);
+
+                .appGameCategory {
+                    display: flex;
+                    flex-wrap: wrap;
+                    margin-bottom: 10px;
+
+                    input {
+                        @extend .inputComm;
+                        width: 38.8% !important;
+                        height: 40px;
+                        line-height: 40px;
+                        margin-right: 10px;
+                    }
+
+                    .appRemoveAttr {
+                        @include icons(40px);
+                        float: right;
+                        background: $drop;
+                        @include radius(4px);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        cursor: pointer;
+
+                        &>svg {
+                            @include icons(20px);
+                        }
+                    }
+
+                    &:first-child {
+                        width: calc(100% - 50px);
+
+                        input {
+                            width: 47.7% !important;
+
+                            &:last-child {
+                                margin-right: 0px;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .appCatItem {
+                @include inwidth(left, 100%);
+                margin-bottom: 10px;
+
+                input {
+                    @extend .inputComm;
+                    width: calc(100% - 50px) !important;
+                    height: 40px;
+                    line-height: 40px;
+                }
+
+                .appRemoveCatItem {
+                    @include icons(40px);
+                    float: right;
+                    background: $drop;
+                    @include radius(4px);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+
+                    &>svg {
+                        @include icons(20px);
+                    }
+                }
+            }
+        }
+
+        &>.authBtn {
+            @include inwidth(left, auto);
+            border: 0px solid $trans;
+            text-align: center;
+            background: $black;
+            @include radius(4px);
+            color: $white;
+            cursor: pointer;
+            height: 40px;
+            padding: 0px 36px;
+            line-height: 40px;
+            margin-top: 14px;
+            margin-left: 150px;
+            text-transform: none;
+            @include font(13px, $med);
+        }
+
+        &>.waitBtn {
+            @include inwidth(left, auto);
+            border: 0px solid $trans;
+            text-align: center;
+            background: darken($gray, 40%);
+            @include radius(4px);
+            color: $white;
+            height: 40px;
+            padding: 0px 26px;
+            line-height: normal;
+            margin-top: 14px;
+            margin-left: 150px;
+            text-transform: none;
+            @include font(13px, $med);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            &>svg {
+                @include icons(16px);
+                margin-right: 10px;
+                animation: spin 2s linear infinite;
+            }
+        }
+    }
+
+    &>.authBtn {
+        @include inwidth(left, auto);
+        border: 0px solid $trans;
+        text-align: center;
+        background: $black;
+        @include radius(4px);
+        color: $white;
+        cursor: pointer;
+        height: 40px;
+        padding: 0px 36px;
+        line-height: 40px;
+        margin-top: 14px;
+        margin-left: 150px;
+        text-transform: none;
+        @include font(13px, $med);
+    }
+
+    &>.waitBtn {
+        @include inwidth(left, auto);
+        border: 0px solid $trans;
+        text-align: center;
+        background: darken($gray, 40%);
+        @include radius(4px);
+        color: $white;
+        height: 40px;
+        padding: 0px 26px;
+        line-height: normal;
+        margin-top: 14px;
+        margin-left: 150px;
+        text-transform: none;
+        @include font(13px, $med);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        &>svg {
+            @include icons(16px);
+            margin-right: 10px;
+            animation: spin 2s linear infinite;
+        }
+    }
+}
