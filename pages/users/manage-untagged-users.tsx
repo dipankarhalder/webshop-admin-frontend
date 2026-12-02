@@ -5,7 +5,11 @@ import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
 import { getAdminLayout } from "@/layout/adminLayout";
 import { useCrudModule } from "@/hooks/useCrudModule";
-import { get_all_users_list, update_user_item } from "@/actions/user";
+import {
+	get_all_users_list,
+	get_user_details,
+	update_user_item,
+} from "@/actions/user";
 import { soft_delete_user_item, delete_user_item } from "@/actions/crud";
 import { extractPaginationMeta } from "@/actions/pagination";
 import { formatDate } from "../../utils/formatDate";
@@ -49,6 +53,10 @@ const ManageUntaggedUsers: NextPageWithLayout = () => {
 				items,
 				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
 			};
+		},
+		fetchDetails: async (record) => {
+			const res = await get_user_details({ email: record.email });
+			return res?.status === 200 ? res.data?.data || null : null;
 		},
 		editItem: (values, record) => update_user_item({ email: record.email, ...values }),
 		softDeleteItem: (record) => soft_delete_user_item(record.email),

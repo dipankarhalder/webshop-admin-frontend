@@ -5,6 +5,7 @@ import {
 	addVirtualCurrency,
 	getVirtualCurrency,
 	uploadCurrencyImage,
+	deleteCurrencyImage,
 } from "../endPoints";
 
 export async function get_all_virtual_currencies(payload: { game_xsolla_id?: string; [key: string]: unknown } = {}) {
@@ -41,11 +42,22 @@ export async function add_virtual_currency(payload) {
 	}
 }
 
-export async function upload_currency_image(payload) {
+export async function upload_currency_image(payload: FormData) {
 	try {
 		const res = await axiosmaininst.post(uploadCurrencyImage, payload, {
 			headers: { "Content-Type": "multipart/form-data" },
 		});
+		return res;
+	} catch (error) {
+		return error.response;
+	}
+}
+
+export async function delete_currency_image(filename: string) {
+	try {
+		const res = await axiosmaininst.delete(
+			`${deleteCurrencyImage}/${encodeURIComponent(filename)}`
+		);
 		return res;
 	} catch (error) {
 		return error.response;

@@ -32,6 +32,8 @@ export const addUser = `${usersBaseUrl}/api/v1/users/add`;
 export const updateUser = `${usersBaseUrl}/api/v1/users/update`;
 export const softDeleteUser = `${usersBaseUrl}/api/v1/users/soft-delete`;
 export const deleteUser = `${usersBaseUrl}/api/v1/users`;
+export const userSignup = `${usersBaseUrl}/api/v1/users/signup`;
+export const userSignin = `${usersBaseUrl}/api/v1/users/signin`;
 
 // ws-admin-games
 export const getAllGames = `${gamesBaseUrl}/api/v1/manage`;
@@ -54,6 +56,7 @@ export const updateBundle = `${bundlesBaseUrl}/api/v1/bundles/edit`;
 export const softDeleteBundle = `${bundlesBaseUrl}/api/v1/bundles/soft-delete`;
 export const deleteBundle = `${bundlesBaseUrl}/api/v1/bundles`;
 export const uploadBundleImage = `${bundlesBaseUrl}/api/v1/bundles/upload`;
+export const deleteBundleImage = `${bundlesBaseUrl}/api/v1/bundles/upload`;
 
 // ws-admin-attributes
 export const getAllAttribute = `${attributesBaseUrl}/api/v1/attributes/getall`;
@@ -73,6 +76,7 @@ export const updateItem = `${itemsBaseUrl}/api/v1/items/update`;
 export const softDeleteItem = `${itemsBaseUrl}/api/v1/items/soft-delete`;
 export const deleteItem = `${itemsBaseUrl}/api/v1/items`;
 export const uploadItemImage = `${itemsBaseUrl}/api/v1/items/upload`;
+export const deleteItemImage = `${itemsBaseUrl}/api/v1/items/upload`;
 
 // ws-admin-currency
 export const getAllVirtualCurrency = `${currencyBaseUrl}/api/v1/currency/getall`;
@@ -82,14 +86,20 @@ export const editVirtualCurrency = `${currencyBaseUrl}/api/v1/currency/edit`;
 export const softDeleteCurrency = `${currencyBaseUrl}/api/v1/currency/soft-delete`;
 export const deleteCurrency = `${currencyBaseUrl}/api/v1/currency`;
 export const uploadCurrencyImage = `${currencyBaseUrl}/api/v1/currency/upload`;
+export const deleteCurrencyImage = `${currencyBaseUrl}/api/v1/currency/upload`;
 
 // ws-admin-transactions
 export const getAllTransactions = `${transactionsBaseUrl}/api/v1/txns`;
+export const getAllTransactionsPost = `${transactionsBaseUrl}/api/v1/txns/getall`;
 export const getTransactionDetails = `${transactionsBaseUrl}/api/v1/txns/get`;
 export const createOrder = `${transactionsBaseUrl}/api/v1/txns/create-order`;
 export const updateTransactionStatus = `${transactionsBaseUrl}/api/v1/txns/status`;
 export const softDeleteTransaction = `${transactionsBaseUrl}/api/v1/txns/soft-delete`;
 export const deleteTransaction = `${transactionsBaseUrl}/api/v1/txns`;
+export const txnGenerateCard = `${transactionsBaseUrl}/api/v1/txns/generate-card`;
+export const txnCreatePaymentToken = `${transactionsBaseUrl}/api/v1/txns/create-payment-token`;
+export const txnPay = `${transactionsBaseUrl}/api/v1/txns/pay`;
+export const txnPaymentStatus = `${transactionsBaseUrl}/api/v1/txns/status`;
 
 // Legacy global category endpoints (kept for compatibility)
 export const getGlobalCategory = `${attributesBaseUrl}/api/v1/attributes/getall`;

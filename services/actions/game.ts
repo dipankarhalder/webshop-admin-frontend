@@ -69,9 +69,11 @@ export async function upload_multiple_image(payload) {
 	}
 }
 
-export async function delete_game_image(filename) {
+export async function delete_game_image(filename: string) {
 	try {
-		const res = await axiosmaininst.delete(`${deleteGameImage}/${filename}`);
+		const res = await axiosmaininst.delete(
+			`${deleteGameImage}/${encodeURIComponent(filename)}`
+		);
 		return res;
 	} catch (error) {
 		return error.response;

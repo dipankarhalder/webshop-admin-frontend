@@ -4,7 +4,11 @@ import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCreateFormSubmission } from "@/hooks/useCreateFormSubmission";
 import { replaceString } from "@/config/coreFunc";
-import { add_virtual_currency } from "@/actions/currency";
+import {
+	add_virtual_currency,
+	delete_currency_image,
+	upload_currency_image,
+} from "@/actions/currency";
 import { CURRENCIES } from "@/config/coreRoute";
 import { PageHeading } from "@/ui";
 import FormSharedAttribute from "@/shared/formSharedAttribute";
@@ -12,6 +16,7 @@ import { getAdminLayout } from "@/layout/adminLayout";
 import FormNprice from "@/shared/formNprice";
 import AddItemPop from "@/shared/addItemPop";
 import AddConfirmPop from "@/shared/addConfirmPop";
+import MediaImageUploadField from "@/shared/MediaImageUploadField";
 import type { NextPageWithLayout } from "@/types";
 
 const AddVirtualCurrency: NextPageWithLayout = () => {
@@ -44,6 +49,7 @@ const AddVirtualCurrency: NextPageWithLayout = () => {
 	const [priceSts, setPriceSts] = useState(false);
 	const [attrItems, setAttrItems] = useState([]);
 	const [attrValues, setAttrValues] = useState([]);
+	const [imageUrl, setImageUrl] = useState("");
 	const [saveFinalPayload, setSaveFinalPayload] = useState(null);
 	const [btnValid, setBtnValid] = useState(false);
 
@@ -72,7 +78,7 @@ const AddVirtualCurrency: NextPageWithLayout = () => {
 			order: 1,
 			description: initValue.description,
 			long_description: initValue.long_description,
-			image_url: "",
+			image_url: imageUrl,
 			price: realCurrencyItems,
 			attributes: (attrItems || []).map((attr) => ({
 				...attr,
@@ -109,10 +115,14 @@ const AddVirtualCurrency: NextPageWithLayout = () => {
 								</div>
 								<div className="formBody">
 									<div className="sectionFormItems">
-										<label>
-											<span>Upload Image</span>
-											<input type="file" />
-										</label>
+										<MediaImageUploadField
+											label="Upload Image"
+											fieldName="currency_image"
+											value={imageUrl}
+											onChange={setImageUrl}
+											uploadImage={upload_currency_image}
+											deleteImage={delete_currency_image}
+										/>
 										<label>
 											<span>SKU</span>
 											<input

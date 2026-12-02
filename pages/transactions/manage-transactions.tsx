@@ -1,13 +1,19 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Plus } from "@/ui/wsIcons";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
-import { StatusBadge } from "@/ui";
+import InternalPaymentModal from "@/transactions/InternalPaymentModal";
+import { Button, PageHeading, StatusBadge, WsIcon } from "@/ui";
 import { getAdminLayout } from "@/layout/adminLayout";
 import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { ensureGameId } from "@/config/coreFunc";
-import { get_all_transactions, update_transaction_status } from "@/actions/transaction";
+import {
+	get_all_transactions,
+	get_transaction_details,
+	update_transaction_status,
+} from "@/actions/transaction";
 import { soft_delete_transaction_item, delete_transaction_item } from "@/actions/crud";
 import { extractPaginationMeta } from "@/actions/pagination";
 import { axiosmaininst } from "../../services/coreConfig";
@@ -40,6 +46,8 @@ const TXN_EDIT_FIELDS: CrudField[] = [
 const ManageTransactions: NextPageWithLayout = () => {
 	const { gameId } = useActiveGame();
 	const queryKey = useMemo(() => ["transactions", gameId || ""], [gameId]);
+	const [paymentTarget, setPaymentTarget] = useState<TransactionRecord | null>(null);
+	const [paymentModalOpen, setPaymentModalOpen] = useState(false);
 
 	const crud = useCrudModule<TransactionRecord>({
 		queryKey,
@@ -52,6 +60,10 @@ const ManageTransactions: NextPageWithLayout = () => {
 				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
 			};
 		},
+		fetchDetails: async (record) => {
+			const res = await get_transaction_details(record.order_id);
+			return res?.status === 200 ? res.data?.data || null : null;
+		},
 		createItem: async (values) => {
 			const targetGameId = gameId || (await ensureGameId());
 			if (!targetGameId) throw new Error("No game found. Please create or select a game first.");
@@ -62,7 +74,10 @@ const ManageTransactions: NextPageWithLayout = () => {
 			});
 		},
 		editItem: (values, record) =>
-			update_transaction_status({ order_id: record.order_id, status: values.status }),
+			update_transaction_status({
+				order_id: record.order_id,
+				status: String(values.status || ""),
+			}),
 		softDeleteItem: (record) => soft_delete_transaction_item(record.order_id),
 		deleteItem: (record) => delete_transaction_item(record.order_id),
 	});
@@ -102,6 +117,16 @@ const ManageTransactions: NextPageWithLayout = () => {
 								}
 								onDelete={() => crud.requestDelete(item, item.order_id, "Delete Transaction Permanently")}
 							/>
+							<Button
+								variant="secondary"
+								style={{ padding: "4px 8px", fontSize: "11px" }}
+								onClick={() => {
+									setPaymentTarget(item);
+									setPaymentModalOpen(true);
+								}}
+							>
+								Pay / Status
+							</Button>
 						</StatusBadge>
 					);
 				},
@@ -124,6 +149,41 @@ const ManageTransactions: NextPageWithLayout = () => {
 			editFields={TXN_EDIT_FIELDS}
 			columns={columns}
 			crud={crud}
+			customHeader={
+				<PageHeading
+					title="Manage Transactions"
+					count={crud.totalCount}
+					showCount={!crud.isLoading}
+					breadcrumb="... / Transactions / Manage Transactions"
+					actions={
+						<>
+							<Button
+								variant="secondary"
+								onClick={() => {
+									setPaymentTarget(null);
+									setPaymentModalOpen(true);
+								}}
+							>
+								Internal Payment
+							</Button>
+							<Button variant="create" onClick={() => crud.setCreateOpen(true)}>
+								<WsIcon icon={Plus} /> Create Order
+							</Button>
+						</>
+					}
+				/>
+			}
+			extraContent={
+				<InternalPaymentModal
+					open={paymentModalOpen}
+					initialTransaction={paymentTarget}
+					gameId={gameId}
+					onClose={() => {
+						setPaymentModalOpen(false);
+						setPaymentTarget(null);
+					}}
+				/>
+			}
 		/>
 	);
 };

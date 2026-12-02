@@ -36,15 +36,19 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
     });
 
     const { data: singleAttrData, isSuccess: isLoadSingle } = useQuery<{
-        values?: Array<{ external_id: string; value?: string | { en?: string } }>;
+        values?: Array<{
+            value_external_id?: string;
+            external_id?: string;
+            value?: string | { en?: string };
+        }>;
     } | null>({
         queryKey: ["attributes", "detail", gameId || "", selectedAttrId],
         enabled: Boolean(gameId && selectedAttrId),
         staleTime: 60 * 1000,
         queryFn: async () => {
             const res = await get_single_attribute({
-                external_id: selectedAttrId,
                 game_xsolla_id: gameId,
+                attribute_external_id: selectedAttrId,
             });
             if (res?.status !== 200) return null;
             return res.data?.data || null;
@@ -69,8 +73,9 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
     const subValueStruct = (dataItems: Array<{ external_id: string }>) => {
         const subArr = [];
         (singleAttrData?.values || []).forEach((item) => {
+            const itemExtId = item.value_external_id || item.external_id || "";
             dataItems.forEach((itm) => {
-                if (item.external_id === itm.external_id) {
+                if (itemExtId && itemExtId === itm.external_id) {
                     subArr.push({
                         external_id: itm.external_id,
                         value: {
@@ -156,12 +161,14 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
                                                 onChange={(e) => attrHandleChange(index, e)}
                                             >
                                                 <option value="">Not selected</option>
-                                                {(singleAttrData?.values || []).map((single, valIdx) => (
-                                                    <option key={valIdx}>{single.external_id}</option>
-                                                ))}
+                                                {(singleAttrData?.values || []).map((single, valIdx) => {
+                                                    const valId = single.value_external_id || single.external_id || "";
+                                                    return <option key={valIdx} value={valId}>{valId}</option>;
+                                                })}
                                             </select>
-                                            {(singleAttrData?.values || []).map((single, valIdx) =>
-                                                single.external_id === element.external_id && (
+                                            {(singleAttrData?.values || []).map((single, valIdx) => {
+                                                const valId = single.value_external_id || single.external_id || "";
+                                                return valId === element.external_id && (
                                                     <input
                                                         key={valIdx}
                                                         type="text"
@@ -173,8 +180,8 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
                                                         }
                                                         onChange={(e) => attrHandleChange(index, e)}
                                                     />
-                                                )
-                                            )}
+                                                );
+                                            })}
 
                                             {index ? (
                                                 <span className="appRemoveAttrItem" onClick={() => removeAttrCurrency(index)}>

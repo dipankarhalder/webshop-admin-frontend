@@ -4,11 +4,14 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { WsIcon } from "@/ui";
 import { Refresh } from "@/ui/wsIcons";
+import { useActiveGame } from "@/hooks/useActiveGame";
+import { ensureGameId } from "@/config/coreFunc";
 import { add_global_category } from "@/actions/globalCategory";
 import AdminPopup from "@/shared/adminPopup";
 
 const schema = yup.object().shape({
-	category_name: yup.string().trim().required("Please enter category name"),
+	external_id: yup.string().trim().required("Please enter external ID"),
+	attribute_name: yup.string().trim().required("Please enter category name"),
 });
 
 export default function AddGcategory({
@@ -19,6 +22,7 @@ export default function AddGcategory({
 	onSuccess: (message: string) => void;
 }) {
 	const queryClient = useQueryClient();
+	const { gameId } = useActiveGame();
 
 	const {
 		register,
@@ -29,8 +33,16 @@ export default function AddGcategory({
 	});
 
 	const mutation = useMutation({
-		mutationFn: async (payload: { category_name: string }) => {
-			const res = await add_global_category(payload);
+		mutationFn: async (payload: { external_id: string; attribute_name: string }) => {
+			const targetGameId = gameId || (await ensureGameId());
+			if (!targetGameId) {
+				throw new Error("No game selected. Please select a game first.");
+			}
+			const res = await add_global_category({
+				game_xsolla_id: targetGameId,
+				external_id: payload.external_id,
+				attribute_name: payload.attribute_name,
+			});
 			if (!res || res.status >= 400) {
 				throw new Error(res?.data?.message || "Failed to add category.");
 			}
@@ -43,8 +55,11 @@ export default function AddGcategory({
 		},
 	});
 
-	const onSubmit = (data: { category_name: string }) => {
-		mutation.mutate({ category_name: data.category_name.trim() });
+	const onSubmit = (data: { external_id: string; attribute_name: string }) => {
+		mutation.mutate({
+			external_id: data.external_id.trim(),
+			attribute_name: data.attribute_name.trim(),
+		});
 	};
 
 	return (
@@ -56,14 +71,27 @@ export default function AddGcategory({
 			<div className="appFormCategoryWrapper">
 				<form onSubmit={handleSubmit(onSubmit)}>
 					<div className="fieldItem">
+						<span>External ID</span>
+						<input
+							type="text"
+							placeholder="e.g. rarity"
+							{...register("external_id")}
+							className={errors.external_id ? "errorField" : ""}
+						/>
+						{errors.external_id && (
+							<p className="errorMsg">{String(errors.external_id?.message || "")}</p>
+						)}
+					</div>
+					<div className="fieldItem">
 						<span>Category Name</span>
 						<input
 							type="text"
-							{...register("category_name")}
-							className={errors.category_name ? "errorField" : ""}
+							placeholder="e.g. Rarity"
+							{...register("attribute_name")}
+							className={errors.attribute_name ? "errorField" : ""}
 						/>
-						{errors.category_name && (
-							<p className="errorMsg">{String(errors.category_name?.message || "")}</p>
+						{errors.attribute_name && (
+							<p className="errorMsg">{String(errors.attribute_name?.message || "")}</p>
 						)}
 					</div>
 					{mutation.isError && (

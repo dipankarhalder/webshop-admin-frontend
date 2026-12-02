@@ -9,7 +9,11 @@ export { DropdownSelect } from "./DropdownSelect";
 export { NumericInput } from "./NumericInput";
 export { WsIcon } from "./WsIcon";
 export * as WsIcons from "./wsIcons";
-export { CountrySelect, COUNTRY_LIST } from "./CountrySelect";
+export {
+	CountrySelect,
+	COUNTRY_LIST,
+	detectBrowserCountry,
+} from "./CountrySelect";
 export { StatusConfirmPopup } from "./StatusConfirmPopup";
 export type {
 	ButtonProps,

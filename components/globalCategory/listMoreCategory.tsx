@@ -18,8 +18,12 @@ export default function ListMoreCategory({ moreList, closeMorePopup }) {
 					<div className="categoryWrapList">
 						{(moreList?.values || []).length > 0 ? (
 							moreList.values.map((item, idx) => (
-								<div className="categoryItem" key={item?.id || idx}>
-									<p>{item?.value || String(item)}</p>
+								<div className="categoryItem" key={item?.value_external_id || item?.id || idx}>
+									<p>
+										{item?.value_external_id
+											? `${item.value_external_id}: ${item?.value ?? ""}`
+											: item?.value || String(item)}
+									</p>
 								</div>
 							))
 						) : (

@@ -6,6 +6,7 @@ import {
 	getvItem,
 	updateItem,
 	uploadItemImage,
+	deleteItemImage,
 } from "../endPoints";
 
 export async function get_all_items_data(payload: { game_xsolla_id?: string; [key: string]: unknown } = {}) {
@@ -51,11 +52,22 @@ export async function update_virtual_item(payload) {
 	}
 }
 
-export async function upload_item_image(payload) {
+export async function upload_item_image(payload: FormData) {
 	try {
 		const res = await axiosmaininst.post(uploadItemImage, payload, {
 			headers: { "Content-Type": "multipart/form-data" },
 		});
+		return res;
+	} catch (error) {
+		return error.response;
+	}
+}
+
+export async function delete_item_image(filename: string) {
+	try {
+		const res = await axiosmaininst.delete(
+			`${deleteItemImage}/${encodeURIComponent(filename)}`
+		);
 		return res;
 	} catch (error) {
 		return error.response;
