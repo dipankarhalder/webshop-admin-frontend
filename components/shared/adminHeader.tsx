@@ -1,30 +1,29 @@
 import Link from "next/link";
 import { useContext, useState, useEffect, useRef } from "react";
 import { envSelDropdown } from "@/config/coreData";
-import { CHANGEPASSWORD } from "@/config/coreRoute";
+import { ADMINREGISTER, CHANGEPASSWORD } from "@/config/coreRoute";
 import { AuthAdminContext } from "@/admin/authAdminContext";
 import { WsIcon, DropdownSelect } from "@/ui";
-import { Cog, UserCircle, ChevronDown, ColorSwatch, InboxIn, Key, ExternalLink, ExclamationCircle } from "@/ui/wsIcons";
+import { Cog, UserCircle, ChevronDown, ColorSwatch, InboxIn, Key, ExternalLink, ExclamationCircle, Plus } from "@/ui/wsIcons";
 
-export default function AdminHeader({ showGameText, openGamePopup }) {
-    let logGameId;
-    if (typeof window !== 'undefined') {
-        logGameId = JSON.parse(localStorage.getItem("gameId"));
-    }
-
+export default function AdminHeader({ openGamePopup }) {
     const fetchRef = useRef(false);
-    const { userInfo, isLoadUserInfo, handle_signout, handle_valid_user } = useContext(AuthAdminContext);
+    const {
+        userInfo,
+        isLoadUserInfo,
+        activeGame,
+        handle_signout,
+        handle_valid_user,
+    } = useContext(AuthAdminContext);
 
-    const [gameLoaclId, setGameLoaclId] = useState(null);
     const [selValue, setSelValue] = useState(null);
     const onHandleEnvChange = (item) => setSelValue(item);
 
     useEffect(() => {
         if (fetchRef.current) return;
         fetchRef.current = true;
-        setGameLoaclId(logGameId);
         handle_valid_user();
-    }, []);
+    }, [handle_valid_user]);
 
     return (
         <div className="adminHeader">
@@ -32,13 +31,7 @@ export default function AdminHeader({ showGameText, openGamePopup }) {
                 <div className="appSelectGame">
                     <div className="gameCoverItem" onClick={() => openGamePopup()}>
                         <WsIcon icon={ColorSwatch} />
-                        {/* {showGameText ?
-                            (<p>{showGameText.label}</p>) :
-                            gameLoaclId ?
-                                (<p>{gameLoaclId.label}</p>) :
-                                (<p>Choose a game</p>)
-                        } */}
-                        <p>Choose a game</p>
+                        <p>{activeGame?.label || "Choose a game"}</p>
                         <em><WsIcon icon={ExternalLink} /></em>
                     </div>
                 </div>
@@ -75,6 +68,10 @@ export default function AdminHeader({ showGameText, openGamePopup }) {
                                     <div className="appUserHeaderInfoCover">
                                         <span><WsIcon icon={Key} /></span>
                                         <Link href={CHANGEPASSWORD} className="emailUser">Change Password</Link>
+                                    </div>
+                                    <div className="appUserHeaderInfoCover">
+                                        <span><WsIcon icon={Plus} /></span>
+                                        <Link href={ADMINREGISTER} className="emailUser">Create Internal Admin</Link>
                                     </div>
                                     <div className="appUserHeaderInfoCover">
                                         <span><WsIcon icon={ExclamationCircle} /></span>

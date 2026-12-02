@@ -7,17 +7,10 @@ import {
 	getPaginationRowModel,
 	flexRender,
 } from "@tanstack/react-table";
-import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-table";
+import type { PaginationState, SortingState } from "@tanstack/react-table";
 import { Search, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "@/ui/wsIcons";
 import { WsIcon, Button } from "@/ui";
-
-export interface TanStackDataTableProps<TRecord extends object> {
-	data: TRecord[];
-	columns: ColumnDef<TRecord>[];
-	searchPlaceholder?: string;
-	emptyMessage?: string;
-	initialPageSize?: number;
-}
+import type { TanStackDataTableProps } from "@/types";
 
 export default function TanStackDataTable<TRecord extends object>({
 	data,
@@ -25,6 +18,7 @@ export default function TanStackDataTable<TRecord extends object>({
 	searchPlaceholder = "Search...",
 	emptyMessage = "No records found",
 	initialPageSize = 10,
+	serverPagination,
 }: TanStackDataTableProps<TRecord>) {
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [globalFilter, setGlobalFilter] = useState("");
@@ -33,17 +27,39 @@ export default function TanStackDataTable<TRecord extends object>({
 		pageSize: initialPageSize,
 	});
 
+	const isManualPagination = Boolean(serverPagination);
+	const currentPagination: PaginationState = serverPagination
+		? {
+				pageIndex: serverPagination.pageIndex,
+				pageSize: serverPagination.pageSize,
+			}
+		: pagination;
+
 	const table = useReactTable<TRecord>({
 		data,
 		columns,
+		manualPagination: isManualPagination,
+		pageCount: serverPagination?.pageCount,
 		state: {
 			sorting,
 			globalFilter,
-			pagination,
+			pagination: currentPagination,
 		},
 		onSortingChange: setSorting,
 		onGlobalFilterChange: setGlobalFilter,
-		onPaginationChange: setPagination,
+		onPaginationChange: (updater) => {
+			if (serverPagination) {
+				const next =
+					typeof updater === "function" ? updater(currentPagination) : updater;
+				if (next.pageSize !== currentPagination.pageSize) {
+					serverPagination.onPageSizeChange(next.pageSize);
+				} else if (next.pageIndex !== currentPagination.pageIndex) {
+					serverPagination.onPageChange(next.pageIndex);
+				}
+				return;
+			}
+			setPagination(updater);
+		},
 		getCoreRowModel: getCoreRowModel(),
 		getSortedRowModel: getSortedRowModel(),
 		getFilteredRowModel: getFilteredRowModel(),
@@ -51,7 +67,11 @@ export default function TanStackDataTable<TRecord extends object>({
 	});
 
 	const filteredCount = table.getFilteredRowModel().rows.length;
-	const pageCount = table.getPageCount();
+	const displayCount =
+		serverPagination && !globalFilter ? serverPagination.totalCount : filteredCount;
+	const pageCount = serverPagination
+		? serverPagination.pageCount
+		: table.getPageCount();
 
 	return (
 		<div className="tanstackTableWrap">
@@ -67,13 +87,21 @@ export default function TanStackDataTable<TRecord extends object>({
 				</div>
 				<div className="tanstackMeta">
 					<span>
-						{filteredCount} {filteredCount === 1 ? "record" : "records"}
+						{displayCount} {displayCount === 1 ? "record" : "records"}
+						{serverPagination?.isFetching ? " (loading...)" : ""}
 					</span>
 					<select
-						value={table.getState().pagination.pageSize}
-						onChange={(e) => table.setPageSize(Number(e.target.value))}
+						value={currentPagination.pageSize}
+						onChange={(e) => {
+							const nextSize = Number(e.target.value);
+							if (serverPagination) {
+								serverPagination.onPageSizeChange(nextSize);
+							} else {
+								table.setPageSize(nextSize);
+							}
+						}}
 					>
-						{[10, 25, 50].map((size) => (
+						{[10, 25, 50, 100].map((size) => (
 							<option key={size} value={size}>
 								{size} / page
 							</option>

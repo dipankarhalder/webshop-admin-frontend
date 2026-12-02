@@ -1,12 +1,8 @@
-/* import: react and next dependancies */
 import Image from "next/image";
 import Router from "next/router";
 import { useState, useEffect } from "react";
-
-/* import: all components */
-import { ADMINLOGIN } from "@/config/coreRoute";
-
-/* import: all images */
+import { ADMINLOGIN, ADMINREGISTER } from "@/config/coreRoute";
+import { auth_bootstrap_status } from "@/actions/auth";
 import mainLogo from "@/images/logo.png";
 
 export default function Admin() {
@@ -14,9 +10,15 @@ export default function Admin() {
 
   useEffect(() => {
     setLoadBar(true);
-    setTimeout(() => {
-      Router.push(ADMINLOGIN);
-    }, 2000);
+    let cancelled = false;
+    auth_bootstrap_status().then((res) => {
+      if (cancelled) return;
+      const hasAdmin = Boolean(res?.data?.data?.hasAdmin);
+      Router.replace(hasAdmin ? ADMINLOGIN : ADMINREGISTER);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -35,5 +37,3 @@ export default function Admin() {
     </div>
   );
 }
-
-// need to talk about 1. attribute, 2. catalog

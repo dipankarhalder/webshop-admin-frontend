@@ -1,73 +1,115 @@
-import { useState, useContext, useRef, useEffect } from 'react';
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { WsIcon } from "@/ui";
 import { Trash, PlusCircle } from "@/ui/wsIcons";
-import { AttributeAdminContext } from "@/admin/attributeAdminContext";
+import { useActiveGame } from "@/hooks/useActiveGame";
+import { get_all_attribute_items, get_single_attribute } from "@/actions/attribute";
+
+interface AttributeApiItem {
+    external_id: string;
+    attribute_name?: string;
+    name?: { en?: string };
+    values?: Array<{ external_id: string; value?: string | { en?: string } }>;
+}
 
 export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
-    const fetchRef = useRef(false);
-    const {
-        isLoadAttribute,
-        listAttribute,
-        isLoadSingle,
-        singleAttr,
-        getAllAttribute,
-        getSignleAttrItem,
-    } = useContext(AttributeAdminContext);
-    const newMainStruct = (dataItem) => {
+    const { gameId } = useActiveGame();
+    const [selectedAttrId, setSelectedAttrId] = useState("");
+    const [mainAttrArr, setMainAttrArr] = useState([{ external_id: "" }]);
+    const [valueArr, setValueArr] = useState([{ external_id: "", value: { en: "" } }]);
+
+    const { data: attributesList = [], isSuccess: isLoadAttribute } = useQuery<AttributeApiItem[]>({
+        queryKey: ["attributes", "dropdown", gameId || ""],
+        enabled: Boolean(gameId),
+        staleTime: 60 * 1000,
+        queryFn: async () => {
+            const res = await get_all_attribute_items({
+                game_xsolla_id: gameId || undefined,
+                limit: 100,
+            });
+            if (res?.status !== 200) return [];
+            const payload = res.data?.data;
+            if (Array.isArray(payload)) return payload;
+            if (Array.isArray(payload?.attributes)) return payload.attributes;
+            return [];
+        },
+    });
+
+    const { data: singleAttrData, isSuccess: isLoadSingle } = useQuery<{
+        values?: Array<{ external_id: string; value?: string | { en?: string } }>;
+    } | null>({
+        queryKey: ["attributes", "detail", gameId || "", selectedAttrId],
+        enabled: Boolean(gameId && selectedAttrId),
+        staleTime: 60 * 1000,
+        queryFn: async () => {
+            const res = await get_single_attribute({
+                external_id: selectedAttrId,
+                game_xsolla_id: gameId,
+            });
+            if (res?.status !== 200) return null;
+            return res.data?.data || null;
+        },
+    });
+
+    const newMainStruct = (dataItem: Array<{ external_id: string }>) => {
         const newArr = [];
-        (listAttribute?.data?.attributes || []).map(item => {
-            dataItem.filter(itm => item.external_id === itm.external_id &&
-                newArr.push({
-                    external_id: itm.external_id,
-                    name: { "en-US": item?.name?.en || item?.attribute_name || "" }
-                })
-            );
+        attributesList.forEach((item) => {
+            dataItem.forEach((itm) => {
+                if (item.external_id === itm.external_id) {
+                    newArr.push({
+                        external_id: itm.external_id,
+                        name: { "en-US": item?.name?.en || item?.attribute_name || "" },
+                    });
+                }
+            });
         });
         getAttrItems(newArr);
-    }
-    const subValueStruct = (dataItems) => {
+    };
+
+    const subValueStruct = (dataItems: Array<{ external_id: string }>) => {
         const subArr = [];
-        (singleAttr?.data?.values || []).map(item => {
-            dataItems.filter(itm => item.external_id === itm.external_id &&
-                subArr.push({
-                    external_id: itm.external_id,
-                    value: { "en-US": item?.value?.en || item?.value || "" }
-                })
-            )
+        (singleAttrData?.values || []).forEach((item) => {
+            dataItems.forEach((itm) => {
+                if (item.external_id === itm.external_id) {
+                    subArr.push({
+                        external_id: itm.external_id,
+                        value: {
+                            "en-US":
+                                typeof item.value === "object"
+                                    ? item.value?.en || ""
+                                    : item.value || "",
+                        },
+                    });
+                }
+            });
         });
         getAttrValues(subArr);
-    }
+    };
 
-    const [mainAttrArr, setMainAttrArr] = useState([{ external_id: "", }]);
-    const mainAttrHandleChange = (i, e) => {
-        let changeWithMainAttr = [...mainAttrArr];
-        changeWithMainAttr[i][e.target.name] = getSignleAttrItem(e.target.value);
-        changeWithMainAttr[i][e.target.name] = e.target.value;
+    const mainAttrHandleChange = (i: number, e: React.ChangeEvent<HTMLSelectElement>) => {
+        const nextVal = e.target.value;
+        const changeWithMainAttr = [...mainAttrArr];
+        changeWithMainAttr[i] = { ...changeWithMainAttr[i], [e.target.name]: nextVal };
         setMainAttrArr(changeWithMainAttr);
+        setSelectedAttrId(nextVal);
         newMainStruct(changeWithMainAttr);
     };
 
-    const [valueArr, setValueArr] = useState([{ external_id: "", value: { en: "" } }]);
-    const attrHandleChange = (i, e) => {
-        let changeWithNewAttr = [...valueArr];
-        changeWithNewAttr[i][e.target.name] = e.target.value;
+    const attrHandleChange = (i: number, e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
+        const changeWithNewAttr = [...valueArr];
+        changeWithNewAttr[i] = { ...changeWithNewAttr[i], [e.target.name]: e.target.value };
         setValueArr(changeWithNewAttr);
-        subValueStruct(changeWithNewAttr)
+        subValueStruct(changeWithNewAttr);
     };
-    const removeAttrCurrency = i => {
-        let removeItemFromList = [...valueArr];
+    const removeAttrCurrency = (i: number) => {
+        const removeItemFromList = [...valueArr];
         removeItemFromList.splice(i, 1);
         setValueArr(removeItemFromList);
+        subValueStruct(removeItemFromList);
     };
     const addNewAttrFields = () => {
-        setValueArr([...valueArr, { external_id: "", value: { en: "" } },]);
+        setValueArr([...valueArr, { external_id: "", value: { en: "" } }]);
     };
-
-    useEffect(() => {
-        if (fetchRef.current) return;
-        fetchRef.current = true;
-        getAllAttribute();
-    }, []);
 
     return (
         <div className="formRowDivider">
@@ -75,9 +117,6 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
                 <h4>Item Attributes</h4>
             </div>
             <div className="formBody">
-                {/* {isLoadAttribute && listAttribute.data.attributes.length !== mainAttrArr.length && (
-                    <span onClick={() => addNewMainAttrFields()}>Main Attr Add</span>
-                )} */}
                 {mainAttrArr && mainAttrArr.map((elm, idx) => (
                     <div className="sectionFormAttr" key={idx}>
                         {isLoadAttribute && (
@@ -86,21 +125,23 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
                                 <select
                                     name="external_id"
                                     value={elm.external_id}
-                                    onChange={e => mainAttrHandleChange(idx, e)}
+                                    onChange={(e) => mainAttrHandleChange(idx, e)}
                                 >
                                     <option value="">Not selected</option>
-                                    {(listAttribute?.data?.attributes || (Array.isArray(listAttribute?.data) ? listAttribute.data : [])).map((item, idx) => (
-                                        <option key={idx}>{item.external_id}</option>
+                                    {attributesList.map((item, optIdx) => (
+                                        <option key={optIdx}>{item.external_id}</option>
                                     ))}
                                 </select>
-                                {(listAttribute?.data?.attributes || (Array.isArray(listAttribute?.data) ? listAttribute.data : [])).map((item, idx) =>
-                                    (item.external_id === elm.external_id) && (
-                                        <div className="appAttrNameDetails" key={idx}>{item?.name?.en || item?.attribute_name || ""}</div>
+                                {attributesList.map((item, optIdx) =>
+                                    item.external_id === elm.external_id && (
+                                        <div className="appAttrNameDetails" key={optIdx}>
+                                            {item?.name?.en || item?.attribute_name || ""}
+                                        </div>
                                     )
                                 )}
                             </label>
                         )}
-                        {isLoadSingle && (
+                        {isLoadSingle && singleAttrData && (
                             <div className="appAttrItemSelectItem">
                                 <p>Values</p>
                                 <div className="appListAttr">
@@ -112,22 +153,28 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
                                             <select
                                                 name="external_id"
                                                 value={element.external_id}
-                                                onChange={e => attrHandleChange(index, e)}
+                                                onChange={(e) => attrHandleChange(index, e)}
                                             >
                                                 <option value="">Not selected</option>
-                                                {(singleAttr?.data?.values || []).map((single, idx) => (
-                                                    <option key={idx}>{single.external_id}</option>
+                                                {(singleAttrData?.values || []).map((single, valIdx) => (
+                                                    <option key={valIdx}>{single.external_id}</option>
                                                 ))}
                                             </select>
-                                            {(singleAttr?.data?.values || []).map((single, idx) => single.external_id === element.external_id && (
-                                                <input
-                                                    key={idx}
-                                                    type="text"
-                                                    name="restvalue"
-                                                    value={single?.value?.en ?? single?.value ?? ""}
-                                                    onChange={e => attrHandleChange(index, e)}
-                                                />
-                                            ))}
+                                            {(singleAttrData?.values || []).map((single, valIdx) =>
+                                                single.external_id === element.external_id && (
+                                                    <input
+                                                        key={valIdx}
+                                                        type="text"
+                                                        name="restvalue"
+                                                        value={
+                                                            typeof single.value === "object"
+                                                                ? single.value?.en ?? ""
+                                                                : single.value ?? ""
+                                                        }
+                                                        onChange={(e) => attrHandleChange(index, e)}
+                                                    />
+                                                )
+                                            )}
 
                                             {index ? (
                                                 <span className="appRemoveAttrItem" onClick={() => removeAttrCurrency(index)}>
@@ -143,5 +190,5 @@ export default function FormSharedAttribute({ getAttrItems, getAttrValues }) {
                 ))}
             </div>
         </div>
-    )
+    );
 }

@@ -1,10 +1,4 @@
-import type { ReactNode } from "react";
-
-export interface StatusBadgeProps {
-	label: string;
-	active?: boolean;
-	children?: ReactNode;
-}
+import type { StatusBadgeProps } from "@/types";
 
 export function StatusBadge({ label, active = false, children }: StatusBadgeProps) {
 	return (

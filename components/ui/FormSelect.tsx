@@ -1,17 +1,5 @@
 import type { ChangeEvent } from "react";
-import type { CrudFieldOption, CrudFieldValue } from "@/types";
-
-export interface FormSelectProps {
-	label?: string;
-	name?: string;
-	value: CrudFieldValue;
-	options: CrudFieldOption[];
-	required?: boolean;
-	isBoolean?: boolean;
-	placeholder?: string;
-	className?: string;
-	onChangeValue: (value: CrudFieldValue) => void;
-}
+import type { CrudFieldValue, FormSelectProps } from "@/types";
 
 export function FormSelect({
 	label,

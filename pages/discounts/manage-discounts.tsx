@@ -1,9 +1,10 @@
-import moment from "moment";
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
+import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { ensureGameId } from "@/config/coreFunc";
 import { get_all_attribute_items, add_attribute_item } from "@/actions/attribute";
@@ -12,7 +13,9 @@ import {
 	soft_delete_attribute_item,
 	delete_attribute_item,
 } from "@/actions/crud";
-import type { AttributeRecord, CrudField } from "@/types";
+import { extractPaginationMeta, fetchAllPaginated } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { AttributeRecord, CrudField, NextPageWithLayout } from "@/types";
 
 const DISCOUNT_CREATE_FIELDS: CrudField[] = [
 	{ name: "external_id", label: "Discount Code / ID", required: true, placeholder: "e.g. SUMMER25" },
@@ -33,23 +36,39 @@ const DISCOUNT_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function ManageDiscounts() {
+const ManageDiscounts: NextPageWithLayout = () => {
+	const { gameId, isResolving } = useActiveGame();
+	const queryKey = useMemo(() => ["attributes", "discounts", gameId || ""], [gameId]);
+	const invalidateKeys = useMemo(() => [["attributes"]], []);
+
 	const crud = useCrudModule<AttributeRecord>({
-		queryKey: ["attributes", "discounts"],
-		invalidateKeys: [["attributes"]],
+		queryKey,
+		invalidateKeys,
+		enabled: !isResolving,
 		fetchItems: async () => {
-			const res = await get_all_attribute_items();
-			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load discounts");
-			const all: AttributeRecord[] = res.data?.data || [];
+			if (!gameId) return [];
+			const all = await fetchAllPaginated(async (page, limit) => {
+				const res = await get_all_attribute_items({
+					game_xsolla_id: gameId,
+					page,
+					limit,
+				});
+				if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load discounts");
+				const items: AttributeRecord[] = res.data?.data || [];
+				return {
+					items,
+					pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+				};
+			});
 			return all.filter((a) => String(a.external_id || "").startsWith("discount_"));
 		},
 		createItem: async (values) => {
-			const gameId = await ensureGameId();
-			if (!gameId) throw new Error("No game found. Please create or select a game first.");
+			const targetGameId = gameId || (await ensureGameId());
+			if (!targetGameId) throw new Error("No game found. Please create or select a game first.");
 			const rawCode = String(values.external_id || "");
 			const code = rawCode.startsWith("discount_") ? rawCode : `discount_${rawCode}`;
 			return add_attribute_item({
-				game_xsolla_id: gameId,
+				game_xsolla_id: targetGameId,
 				external_id: code,
 				attribute_name: values.attribute_name,
 			});
@@ -76,8 +95,7 @@ export default function ManageDiscounts() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				id: "status",
@@ -110,7 +128,6 @@ export default function ManageDiscounts() {
 
 	return (
 		<CrudManagePage<AttributeRecord>
-			layoutTitle="Manage Discounts"
 			headingTitle="Manage Discounts"
 			breadcrumb="... / Discounts / Manage Discounts"
 			createButtonLabel="Create Discount"
@@ -125,4 +142,11 @@ export default function ManageDiscounts() {
 			crud={crud}
 		/>
 	);
-}
+};
+
+ManageDiscounts.getLayout = getAdminLayout({
+	title: "Manage Discounts",
+	description: "Manage Discounts",
+});
+
+export default ManageDiscounts;

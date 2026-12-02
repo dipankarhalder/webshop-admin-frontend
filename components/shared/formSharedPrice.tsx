@@ -1,14 +1,29 @@
-import { useState, useContext, useEffect, useRef } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { currencyList } from "@/config/coreData";
 import { useToggle } from "@/hooks/useToggle";
+import { useActiveGame } from "@/hooks/useActiveGame";
+import { get_all_virtual_currencies } from "@/actions/currency";
 import AdminCheckBox from "@/shared/adminCheckBox";
 import { WsIcon } from "@/ui";
 import { Trash, PlusCircle } from "@/ui/wsIcons";
-import { CurrencyAdminContext } from "@/admin/currencyAdminContext";
+import type { CurrencyRecord } from "@/types";
 
 export default function FormSharedPrice({ setPriceSTatus, getRealCurrency, getVirtualCurrency }) {
-    const fetchRef = useRef(false);
-    const { isLoadCurrency, listCurrency, getDataVirtualCurrency } = useContext(CurrencyAdminContext);
+    const { gameId } = useActiveGame();
+    const { data: listCurrency = [], isSuccess: isLoadCurrency } = useQuery<CurrencyRecord[]>({
+        queryKey: ["currencies", "dropdown", gameId || ""],
+        enabled: Boolean(gameId),
+        staleTime: 60 * 1000,
+        queryFn: async () => {
+            const res = await get_all_virtual_currencies({
+                game_xsolla_id: gameId || undefined,
+                limit: 100,
+            });
+            if (res?.status !== 200) return [];
+            return res.data?.data?.items || [];
+        },
+    });
 
     const [realCurrency, setRealCurrency] = useToggle();
     const [virtualCurrency, setVirtualCurrency] = useToggle();
@@ -54,12 +69,6 @@ export default function FormSharedPrice({ setPriceSTatus, getRealCurrency, getVi
         removeItemFromList.splice(i, 1);
         setCurrencyVirtualListData(removeItemFromList);
     };
-
-    useEffect(() => {
-        if (fetchRef.current) return;
-        fetchRef.current = true;
-        getDataVirtualCurrency();
-    }, []);
 
     return (
         <div className="formRowDivider">
@@ -165,9 +174,9 @@ export default function FormSharedPrice({ setPriceSTatus, getRealCurrency, getVi
                                                             onChange={e => currencyVirtualHandleChange(index, e)}
                                                         >
                                                             <option value="">SKU</option>
-                                                            {isLoadCurrency && (listCurrency?.data?.items || []).map((item, idx) => (
-                                                                <option key={idx} value={item.currency_sku || item.sku}>
-                                                                    {item.currency_sku || item.sku}
+                                                            {isLoadCurrency && (listCurrency || []).map((item, idx) => (
+                                                                <option key={idx} value={item.currency_sku}>
+                                                                    {item.currency_sku}
                                                                 </option>
                                                             ))}
                                                         </select>

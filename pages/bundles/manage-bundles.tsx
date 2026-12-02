@@ -1,14 +1,17 @@
-import moment from "moment";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import HeaderBundle from "@/bundles/headerBundle";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
+import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { get_all_bundle_items, update_bundle_item } from "@/actions/bundle";
 import { soft_delete_bundle_item, delete_bundle_item } from "@/actions/crud";
-import type { BundleRecord, CrudField } from "@/types";
+import { extractPaginationMeta, fetchAllPaginated } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { BundleRecord, CrudField, NextPageWithLayout } from "@/types";
 
 const BUNDLE_EDIT_FIELDS: CrudField[] = [
 	{ name: "bundle_name", label: "Bundle Name" },
@@ -35,14 +38,28 @@ const BUNDLE_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function ManageBundles() {
-	const crud = useCrudModule<BundleRecord>({
-		queryKey: ["bundles"],
-		fetchItems: async () => {
-			const res = await get_all_bundle_items();
+const ManageBundles: NextPageWithLayout = () => {
+	const { gameId, isResolving } = useActiveGame();
+	const queryKey = useMemo(() => ["bundles", gameId || ""], [gameId]);
+
+	const fetchPage = useCallback(
+		async ({ page, limit }: { page: number; limit: number }) => {
+			if (!gameId) return { items: [] };
+			const res = await get_all_bundle_items({ game_xsolla_id: gameId, page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load bundles");
-			return res.data?.data?.items || [];
+			const items: BundleRecord[] = res.data?.data?.items || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
+		[gameId]
+	);
+
+	const crud = useCrudModule<BundleRecord>({
+		queryKey,
+		enabled: !isResolving,
+		fetchPage,
 		editItem: (values, record) =>
 			update_bundle_item({
 				game_xsolla_id: record.game_xsolla_id,
@@ -55,6 +72,11 @@ export default function ManageBundles() {
 		softDeleteItem: (record) => soft_delete_bundle_item(record.bundle_sku),
 		deleteItem: (record) => delete_bundle_item(record.bundle_sku),
 	});
+
+	const fetchExportData = useCallback(
+		() => fetchAllPaginated((page, limit) => fetchPage({ page, limit })),
+		[fetchPage]
+	);
 
 	const columns = useMemo<ColumnDef<BundleRecord>[]>(
 		() => [
@@ -72,8 +94,7 @@ export default function ManageBundles() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				id: "status",
@@ -100,7 +121,6 @@ export default function ManageBundles() {
 
 	return (
 		<CrudManagePage<BundleRecord>
-			layoutTitle="Manage Bundles"
 			headingTitle="Manage List of Bundles"
 			breadcrumb="... / Bundles / Manage Bundles"
 			viewModalTitle="Bundle Details"
@@ -110,7 +130,20 @@ export default function ManageBundles() {
 			editFields={BUNDLE_EDIT_FIELDS}
 			columns={columns}
 			crud={crud}
-			customHeader={<HeaderBundle listBundles={crud.items.length} csvlistdownload={crud.items} />}
+			customHeader={
+				<HeaderBundle
+					listBundles={crud.totalCount}
+					csvlistdownload={crud.items}
+					fetchExportData={fetchExportData}
+				/>
+			}
 		/>
 	);
-}
+};
+
+ManageBundles.getLayout = getAdminLayout({
+	title: "Manage Bundles",
+	description: "Manage Bundles",
+});
+
+export default ManageBundles;

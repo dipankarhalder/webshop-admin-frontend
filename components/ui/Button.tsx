@@ -1,11 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-
-export type ButtonVariant = "primary" | "secondary" | "danger" | "create" | "icon";
-
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-	variant?: ButtonVariant;
-	children: ReactNode;
-}
+import type { ButtonProps, ButtonVariant } from "@/types";
 
 const VARIANT_CLASS_MAP: Record<ButtonVariant, string> = {
 	primary: "crudPrimaryBtn",

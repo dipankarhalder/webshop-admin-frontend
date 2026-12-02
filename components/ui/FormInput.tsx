@@ -1,15 +1,4 @@
-import type { ChangeEventHandler } from "react";
-
-export interface FormInputProps {
-	label?: string;
-	name?: string;
-	type?: string;
-	value: string | number;
-	placeholder?: string;
-	required?: boolean;
-	className?: string;
-	onChange: ChangeEventHandler<HTMLInputElement>;
-}
+import type { FormInputProps } from "@/types";
 
 export function FormInput({
 	label,

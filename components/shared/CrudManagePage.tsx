@@ -28,15 +28,15 @@ export default function CrudManagePage<TRecord extends object>({
 	customHeader,
 	extraContent,
 }: CrudManagePageProps<TRecord>) {
-	return (
-		<AdminLayout layoutProps={{ title: layoutTitle, description: layoutTitle }}>
+	const content = (
+		<>
 			<div className="allPageCover">
 				{customHeader ? (
 					customHeader
 				) : (
 					<PageHeading
 						title={headingTitle}
-						count={crud.items.length}
+						count={crud.totalCount}
 						showCount={!crud.isLoading}
 						breadcrumb={breadcrumb}
 						actions={
@@ -50,15 +50,23 @@ export default function CrudManagePage<TRecord extends object>({
 					/>
 				)}
 				<div className="pageBody">
-					{!crud.isLoading ? (
+					{crud.isLoading ? (
+						<AdminLoading />
+					) : crud.isError ? (
+						<div className="crudErrorBox">
+							<p>{crud.errorMessage}</p>
+							<Button variant="secondary" onClick={crud.refetch}>
+								Retry
+							</Button>
+						</div>
+					) : (
 						<TanStackDataTable<TRecord>
 							data={crud.items}
 							columns={columns}
 							searchPlaceholder={searchPlaceholder}
 							emptyMessage={emptyMessage}
+							serverPagination={crud.serverPagination}
 						/>
-					) : (
-						<AdminLoading />
 					)}
 				</div>
 			</div>
@@ -93,6 +101,16 @@ export default function CrudManagePage<TRecord extends object>({
 				onConfirm={crud.confirmAction?.onConfirm}
 				onClose={() => crud.setConfirmAction(null)}
 			/>
-		</AdminLayout>
+		</>
 	);
+
+	if (layoutTitle) {
+		return (
+			<AdminLayout layoutProps={{ title: layoutTitle, description: layoutTitle }}>
+				{content}
+			</AdminLayout>
+		);
+	}
+
+	return content;
 }

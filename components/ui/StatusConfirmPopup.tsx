@@ -1,18 +1,6 @@
-import type { ReactNode } from "react";
 import AdminPopup from "@/shared/adminPopup";
 import { Button } from "./Button";
-
-export interface StatusConfirmPopupProps {
-	open: boolean;
-	width?: string;
-	headingPop?: string;
-	message: string;
-	icon?: ReactNode;
-	actionLabel?: string;
-	onAction?: () => void;
-	onClose?: () => void;
-	disableClose?: boolean;
-}
+import type { StatusConfirmPopupProps } from "@/types";
 
 export function StatusConfirmPopup({
 	open,

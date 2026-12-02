@@ -1,15 +1,16 @@
-import AdminLayout from "@/layout/adminLayout";
+import { getAdminLayout } from "@/layout/adminLayout";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
+import type { NextPageWithLayout } from "@/types";
 
-export default function Dashboard() {
+const Dashboard: NextPageWithLayout = () => {
   useAuthGuard();
 
-  return (
-    <AdminLayout layoutProps={{
-      title: "Dashboard",
-      description: "Dashboard",
-    }}>
-      <p>Dashboard</p>
-    </AdminLayout>
-  );
-}
+  return <p>Dashboard</p>;
+};
+
+Dashboard.getLayout = getAdminLayout({
+  title: "Dashboard",
+  description: "Dashboard",
+});
+
+export default Dashboard;

@@ -1,15 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
 import { WsIcon } from "@/ui";
 import { XCircle } from "@/ui/wsIcons";
-
-interface AdminPopupProps {
-  width?: string;
-  headingPop?: string;
-  children: ReactNode;
-  closePopup?: () => void;
-  disableClose?: boolean;
-  headingAlign?: CSSProperties["textAlign"];
-}
+import type { AdminPopupProps } from "@/types";
 
 export default function AdminPopup({
   width = "500px",
