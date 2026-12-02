@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { HiChevronDown } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { ChevronDown } from "@/ui/wsIcons";
 
 export default function AgeSelect({ initItem, data, getItemData }) {
   const [selValue, setSelValue] = useState("");
@@ -20,7 +21,7 @@ export default function AgeSelect({ initItem, data, getItemData }) {
           <p>{selValue ? selValue : initItem}</p>
         </div>
         <span onClick={() => toggleDropDownList()}>
-          <HiChevronDown />
+          <WsIcon icon={ChevronDown} />
         </span>
       </div>
       {openDrop && (

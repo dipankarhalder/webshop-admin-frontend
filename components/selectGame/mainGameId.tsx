@@ -1,10 +1,9 @@
 import { useState, useContext } from "react";
 import { useRouter } from "next/router";
-import { HiChevronDown, HiChevronUp } from "react-icons/hi";
-import Dropdown from "react-dropdown";
 import AdminPopup from "@/shared/adminPopup";
 import { AuthAdminContext } from "@/admin/authAdminContext";
 import { add_game_item } from "@/actions/game";
+import { DropdownSelect } from "@/ui";
 
 export default function MainGameId({ setShowGameItem, closeGamePopup }) {
 	const router = useRouter();
@@ -151,12 +150,11 @@ export default function MainGameId({ setShowGameItem, closeGamePopup }) {
 				<>
 					<div className="appGameSelectDropdown">
 						<div className="appGameDrop">
-							<Dropdown
-								options={dropDownGames}
-								onChange={onHandleGameSelect}
-								placeholder="Select an option"
-								arrowClosed={<HiChevronDown />}
-								arrowOpen={<HiChevronUp />}
+							<DropdownSelect
+								data={dropDownGames || []}
+								value={selValue?.value}
+								initItem="Select an option"
+								onSelect={onHandleGameSelect}
 							/>
 						</div>
 					</div>

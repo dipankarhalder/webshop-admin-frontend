@@ -1,11 +1,12 @@
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { useState, useContext, useEffect, useRef } from "react";
+import { useContext } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import AdminLayout from "@/layout/adminLayout";
 import { Toast } from "@/shared/toast";
-import { redirectToLogin } from "@/config/coreFunc";
-import { HiEye, HiEyeOff, HiOutlineRefresh } from "react-icons/hi";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { WsIcon, PasswordInput } from "@/ui";
+import { Refresh } from "@/ui/wsIcons";
 import { ProfileAdminContext } from "@/admin/profileAdminContext";
 
 const schema = yup.object().shape({
@@ -25,7 +26,7 @@ const schema = yup.object().shape({
 });
 
 export default function ChangePassword() {
-	const fetchRef = useRef(false);
+	useAuthGuard();
 	const {
 		isUpdatePassword,
 		setNewPassword,
@@ -33,13 +34,6 @@ export default function ChangePassword() {
 		toastOpen,
 		closeToast,
 	} = useContext(ProfileAdminContext);
-
-	const [passwordShown, setPasswordShown] = useState(false);
-	const togglePasswordVisiblity = () => setPasswordShown(!passwordShown);
-
-	const [passwordConfirmShown, setPasswordConfirmShown] = useState(false);
-	const togglePasswordConfirmVisiblity = () =>
-		setPasswordConfirmShown(!passwordConfirmShown);
 
 	const {
 		reset,
@@ -58,12 +52,6 @@ export default function ChangePassword() {
 		setNewPassword(payload);
 	};
 
-	useEffect(() => {
-		if (fetchRef.current) return;
-		fetchRef.current = true;
-		redirectToLogin();
-	}, []);
-
 	return (
 		<AdminLayout
 			layoutProps={{
@@ -78,64 +66,28 @@ export default function ChangePassword() {
 				</div>
 				<div className="appFormSectionCover">
 					<form onSubmit={handleSubmit(onSubmit)}>
-						<div className="fieldItem">
-							<em>New Password</em>
-							<input
-								type={passwordShown ? "text" : "password"}
-								{...register("password")}
-								className={
-									errors.password?.type === "required" ||
-									errors.password?.type === "min" ||
-									errors.password?.type === "max"
-										? "errorField"
-										: ""
-								}
-							/>
-							<span onClick={() => togglePasswordVisiblity()}>
-								{passwordShown ? <HiEyeOff /> : <HiEye />}
-							</span>
-							{(errors.password?.type === "required" ||
+						<PasswordInput
+							label="New Password"
+							{...register("password")}
+							hasError={Boolean(
+								errors.password?.type === "required" ||
 								errors.password?.type === "min" ||
-								errors.password?.type === "max") && (
-								<p className="errorMsg">
-									{String(errors.password?.message || "")}
-								</p>
+								errors.password?.type === "max"
 							)}
-						</div>
-						<div className="fieldItem">
-							<em>Confirm Password</em>
-							<input
-								type={
-									passwordConfirmShown ? "text" : "password"
-								}
-								{...register("confirm_password")}
-								className={
-									errors.confirm_password?.type ===
-										"required" ||
-									errors.confirm_password?.type === "oneOf"
-										? "errorField"
-										: ""
-								}
-							/>
-							<span
-								onClick={() => togglePasswordConfirmVisiblity()}
-							>
-								{passwordConfirmShown ? (
-									<HiEyeOff />
-								) : (
-									<HiEye />
-								)}
-							</span>
-							{(errors.confirm_password?.type === "required" ||
-								errors.confirm_password?.type === "oneOf") && (
-								<p className="errorMsg">
-									{String(errors.confirm_password?.message || "")}
-								</p>
+							errorMessage={String(errors.password?.message || "")}
+						/>
+						<PasswordInput
+							label="Confirm Password"
+							{...register("confirm_password")}
+							hasError={Boolean(
+								errors.confirm_password?.type === "required" ||
+								errors.confirm_password?.type === "oneOf"
 							)}
-						</div>
+							errorMessage={String(errors.confirm_password?.message || "")}
+						/>
 						{isUpdatePassword ? (
 							<div className="pleaseWaitBtnChange">
-								<HiOutlineRefresh /> Please wait...
+								<WsIcon icon={Refresh} /> Please wait...
 							</div>
 						) : (
 							<button

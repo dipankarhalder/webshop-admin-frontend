@@ -1,20 +1,15 @@
 import moment from "moment";
-import { useEffect, useMemo, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { redirectToLogin } from "@/config/coreFunc";
+import { useMemo } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import CrudManagePage from "@/shared/CrudManagePage";
+import { RowActionButtons } from "@/shared/CrudActionModals";
+import { StatusBadge } from "@/ui";
+import { useCrudModule } from "@/hooks/useCrudModule";
 import { get_all_users_list, update_user_item } from "@/actions/user";
 import { soft_delete_user_item, delete_user_item } from "@/actions/crud";
-import AdminLayout from "@/layout/adminLayout";
-import AdminLoading from "@/shared/adminLoading";
-import TanStackDataTable from "@/shared/TanStackDataTable";
-import {
-	RowActionButtons,
-	ViewDetailsModal,
-	EditRecordModal,
-	ConfirmActionModal,
-} from "@/shared/CrudActionModals";
+import type { CrudField, UserRecord } from "@/types";
 
-const USER_EDIT_FIELDS = [
+const USER_EDIT_FIELDS: CrudField[] = [
 	{ name: "username", label: "Username", required: true },
 	{
 		name: "status",
@@ -38,66 +33,37 @@ const USER_EDIT_FIELDS = [
 ];
 
 export default function ManageUntaggedUsers() {
-	const queryClient = useQueryClient();
-	const [viewRecord, setViewRecord] = useState(null);
-	const [editRecord, setEditRecord] = useState(null);
-	const [confirmAction, setConfirmAction] = useState(null);
-
-	useEffect(() => {
-		redirectToLogin();
-	}, []);
-
-	const { data: users = [], isLoading } = useQuery({
-		queryKey: ["users", { is_tagged: false }],
-		queryFn: async () => {
+	const crud = useCrudModule<UserRecord>({
+		queryKey: ["users", "untagged"],
+		invalidateKeys: [["users"]],
+		fetchItems: async () => {
 			const res = await get_all_users_list({ is_tagged: false });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load untagged users");
 			return res.data?.data || [];
 		},
+		editItem: (values, record) => update_user_item({ email: record.email, ...values }),
+		softDeleteItem: (record) => soft_delete_user_item(record.email),
+		deleteItem: (record) => delete_user_item(record.email),
 	});
 
-	const editMutation = useMutation({
-		mutationFn: ({ values, record }: { values: Record<string, any>; record: any }) =>
-			update_user_item({
-				email: record.email,
-				...values,
-			}),
-		onSuccess: () => {
-			setEditRecord(null);
-			queryClient.invalidateQueries({ queryKey: ["users"] });
-		},
-	});
-
-	const softDeleteMutation = useMutation({
-		mutationFn: (record: any) => soft_delete_user_item(record.email),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
-	});
-
-	const deleteMutation = useMutation({
-		mutationFn: (record: any) => delete_user_item(record.email),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
-	});
-
-	const columns = useMemo(
+	const columns = useMemo<ColumnDef<UserRecord>[]>(
 		() => [
 			{
 				accessorKey: "username",
 				header: "Username",
 				cell: ({ row }) => <b>{row.original.username}</b>,
 			},
-			{
-				accessorKey: "email",
-				header: "Email",
-			},
+			{ accessorKey: "email", header: "Email" },
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ getValue }) => (getValue() ? moment(getValue()).format("YYYY-MM-DD") : "-"),
+				cell: ({ row }) =>
+					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
 			},
 			{
 				accessorKey: "is_tagged",
 				header: "Tagged",
-				cell: ({ getValue }) => (getValue() ? "Yes" : "No"),
+				cell: ({ row }) => (row.original.is_tagged ? "Yes" : "No"),
 			},
 			{
 				id: "status",
@@ -108,84 +74,35 @@ export default function ManageUntaggedUsers() {
 					const item = row.original;
 					const statusVal = item.status || "active";
 					return (
-						<div className={statusVal === "active" ? "tableStatus active" : "tableStatus"}>
-							<p>{statusVal}</p>
+						<StatusBadge label={statusVal} active={statusVal === "active"}>
 							<RowActionButtons
-								onView={() => setViewRecord(item)}
-								onEdit={() => setEditRecord(item)}
+								onView={() => crud.setViewRecord(item)}
+								onEdit={() => crud.setEditRecord(item)}
 								onSoftDelete={() =>
-									setConfirmAction({
-										title: "Soft Delete (Block) User",
-										message: `Are you sure you want to soft delete (block) user "${item.email}"?`,
-										confirmLabel: "Block User",
-										danger: false,
-										onConfirm: () => softDeleteMutation.mutateAsync(item),
-									})
+									crud.requestSoftDelete(item, item.email, "Soft Delete (Block) User", "Block User")
 								}
-								onDelete={() =>
-									setConfirmAction({
-										title: "Delete User Permanently",
-										message: `Permanently delete user "${item.email}"? This action cannot be undone.`,
-										confirmLabel: "Delete",
-										danger: true,
-										onConfirm: () => deleteMutation.mutateAsync(item),
-									})
-								}
+								onDelete={() => crud.requestDelete(item, item.email, "Delete User Permanently")}
 							/>
-						</div>
+						</StatusBadge>
 					);
 				},
 			},
 		],
-		[softDeleteMutation, deleteMutation]
+		[crud]
 	);
 
 	return (
-		<AdminLayout
-			layoutProps={{
-				title: "Manage Untagged Users",
-				description: "Manage Untagged Users",
-			}}
-		>
-			<div className="allPageCover">
-				<div className="pageHeading">
-					<div className="appPageHeadingLeft">
-						<h2>
-							Manage Untagged Users <b>{!isLoading && `${users.length} items`}</b>
-						</h2>
-						<div className="appBradecum">... / Users / Untagged Users</div>
-					</div>
-				</div>
-				<div className="pageBody">
-					{!isLoading ? (
-						<TanStackDataTable
-							data={users}
-							columns={columns}
-							searchPlaceholder="Search untagged users..."
-							emptyMessage="No untagged users found"
-						/>
-					) : (
-						<AdminLoading />
-					)}
-				</div>
-			</div>
-			<ViewDetailsModal title="User Details" record={viewRecord} onClose={() => setViewRecord(null)} />
-			<EditRecordModal
-				title="Edit User"
-				record={editRecord}
-				fields={USER_EDIT_FIELDS}
-				onSave={(values, record) => editMutation.mutateAsync({ values, record })}
-				onClose={() => setEditRecord(null)}
-			/>
-			<ConfirmActionModal
-				open={Boolean(confirmAction)}
-				title={confirmAction?.title}
-				message={confirmAction?.message}
-				confirmLabel={confirmAction?.confirmLabel}
-				danger={confirmAction?.danger}
-				onConfirm={confirmAction?.onConfirm}
-				onClose={() => setConfirmAction(null)}
-			/>
-		</AdminLayout>
+		<CrudManagePage<UserRecord>
+			layoutTitle="Manage Untagged Users"
+			headingTitle="Manage Untagged Users"
+			breadcrumb="... / Users / Untagged Users"
+			viewModalTitle="User Details"
+			editModalTitle="Edit User"
+			searchPlaceholder="Search untagged users..."
+			emptyMessage="No untagged users found"
+			editFields={USER_EDIT_FIELDS}
+			columns={columns}
+			crud={crud}
+		/>
 	);
 }

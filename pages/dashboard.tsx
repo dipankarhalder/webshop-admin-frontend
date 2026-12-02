@@ -1,15 +1,8 @@
-import { useEffect, useRef } from "react";
 import AdminLayout from "@/layout/adminLayout";
-import { redirectToLogin } from "@/config/coreFunc";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 
 export default function Dashboard() {
-  const fetchRef = useRef(false);
-
-  useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    redirectToLogin();
-  }, []);
+  useAuthGuard();
 
   return (
     <AdminLayout layoutProps={{

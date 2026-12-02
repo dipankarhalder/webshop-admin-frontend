@@ -1,16 +1,10 @@
 import Link from "next/link";
 import { useState, useContext, useRef } from "react";
 import { VIEWITEM, EDITITEM, DUPITEM } from "@/config/coreRoute";
-import { useOnClickOutside } from "@/useHooks/useOnClickOutside";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { ItemsAdminContext } from "@/admin/itemAdminContext";
-import {
-	HiDotsHorizontal,
-	HiPencil,
-	HiOutlineDuplicate,
-	HiOutlineExternalLink,
-	HiChevronDown,
-	HiChevronUp,
-} from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { DotsHorizontal, Pencil, Duplicate, ExternalLink, ChevronDown, ChevronUp } from "@/ui/wsIcons";
 
 export default function ListDataItems({ listItems }) {
 	const dropRef = useRef(null);
@@ -25,15 +19,15 @@ export default function ListDataItems({ listItems }) {
 		<div className="appManageDataTable itemDataSet">
 			<div className="appTableHeader">
 				<div className="tableGameName" onClick={() => filterByName()}>
-					Name {sortName ? <HiChevronDown /> : <HiChevronUp />}
+					Name {sortName ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />}
 				</div>
 				<div className="tableAddDate" onClick={() => filterByName()}>
-					SKU {sortName ? <HiChevronDown /> : <HiChevronUp />}
+					SKU {sortName ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />}
 				</div>
 				<div className="tableGameId">Type</div>
 				<div className="tableUpdateDate">Price</div>
 				<div className="tableStatus" onClick={() => filterByStatus()}>
-					Status {sortStatus ? <HiChevronDown /> : <HiChevronUp />}
+					Status {sortStatus ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />}
 				</div>
 			</div>
 			<div className="appTableBody">
@@ -60,7 +54,7 @@ export default function ListDataItems({ listItems }) {
 							<p>{"Active"}</p>
 							<div className="listHoverItem" onClick={() => selectIdFromList(idx)}>
 								<span>
-									<HiDotsHorizontal />
+									<WsIcon icon={DotsHorizontal} />
 								</span>
 							</div>
 							{Number(selectId) === 1 && (
@@ -68,7 +62,7 @@ export default function ListDataItems({ listItems }) {
 									<ul>
 										<li>
 											<Link href={`${VIEWITEM}/dsfsd`}>
-												<HiOutlineExternalLink /> View Item
+												<WsIcon icon={ExternalLink} /> View Item
 											</Link>
 										</li>
 										<li>
@@ -78,7 +72,7 @@ export default function ListDataItems({ listItems }) {
 													// query: { data: JSON.stringify(item) },
 												}}
 											>
-												<HiPencil /> Edit Item
+												<WsIcon icon={Pencil} /> Edit Item
 											</Link>
 										</li>
 										<li>
@@ -88,7 +82,7 @@ export default function ListDataItems({ listItems }) {
 													// query: { data: JSON.stringify(item) },
 												}}
 											>
-												<HiOutlineDuplicate /> Duplicate
+												<WsIcon icon={Duplicate} /> Duplicate
 											</Link>
 										</li>
 									</ul>

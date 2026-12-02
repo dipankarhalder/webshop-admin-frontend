@@ -1,14 +1,14 @@
 import moment from "moment";
-import { useEffect, useContext, useMemo, useState, Fragment } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import AdminLayout from "@/layout/adminLayout";
-import AdminLoading from "@/shared/adminLoading";
-import TanStackDataTable from "@/shared/TanStackDataTable";
+import { useContext, useMemo, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import CrudManagePage from "@/shared/CrudManagePage";
+import { RowActionButtons } from "@/shared/CrudActionModals";
+import { StatusBadge } from "@/ui";
+import { useCrudModule } from "@/hooks/useCrudModule";
 import HeadingGcategory from "@/globalCategory/headingGcategory";
 import ListMoreCategory from "@/globalCategory/listMoreCategory";
 import AddGcategory from "@/globalCategory/addGcategory";
 import AddGcatValue from "@/globalCategory/addGcatValue";
-import { redirectToLogin } from "@/config/coreFunc";
 import { GlobalCategoryContext } from "@/admin/globalcatAdminContext";
 import { Toast } from "@/shared/toast";
 import { get_all_attribute_items } from "@/actions/attribute";
@@ -17,14 +17,9 @@ import {
 	soft_delete_attribute_item,
 	delete_attribute_item,
 } from "@/actions/crud";
-import {
-	RowActionButtons,
-	ViewDetailsModal,
-	EditRecordModal,
-	ConfirmActionModal,
-} from "@/shared/CrudActionModals";
+import type { AttributeRecord, CrudField } from "@/types";
 
-const ATTR_EDIT_FIELDS = [
+const ATTR_EDIT_FIELDS: CrudField[] = [
 	{ name: "attribute_name", label: "Attribute / Category Name" },
 	{
 		name: "attribute_status",
@@ -39,7 +34,6 @@ const ATTR_EDIT_FIELDS = [
 ];
 
 export default function GlobalCategories() {
-	const queryClient = useQueryClient();
 	const {
 		openGcatValue,
 		openAddCategory,
@@ -48,60 +42,31 @@ export default function GlobalCategories() {
 		closeToast,
 	} = useContext(GlobalCategoryContext);
 
-	const [moreList, setMoreList] = useState(null);
+	const [moreList, setMoreList] = useState<AttributeRecord | null>(null);
 	const [openMoreListPop, setOpenMoreListPop] = useState(false);
-	const [viewRecord, setViewRecord] = useState(null);
-	const [editRecord, setEditRecord] = useState(null);
-	const [confirmAction, setConfirmAction] = useState(null);
 
-	const closeMorePopup = () => setOpenMoreListPop(false);
-
-	useEffect(() => {
-		redirectToLogin();
-	}, []);
-
-	const { data: attributes = [], isLoading } = useQuery({
+	const crud = useCrudModule<AttributeRecord>({
 		queryKey: ["attributes", "global"],
-		queryFn: async () => {
+		invalidateKeys: [["attributes"]],
+		fetchItems: async () => {
 			const res = await get_all_attribute_items();
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load categories");
 			return res.data?.data || [];
 		},
+		editItem: (values, record) =>
+			edit_attribute_item({ external_id: record.external_id, ...values }),
+		softDeleteItem: (record) => soft_delete_attribute_item(record.external_id),
+		deleteItem: (record) => delete_attribute_item(record.external_id),
 	});
 
-	const editMutation = useMutation({
-		mutationFn: ({ values, record }: { values: Record<string, any>; record: any }) =>
-			edit_attribute_item({
-				external_id: record.external_id,
-				...values,
-			}),
-		onSuccess: () => {
-			setEditRecord(null);
-			queryClient.invalidateQueries({ queryKey: ["attributes"] });
-		},
-	});
-
-	const softDeleteMutation = useMutation({
-		mutationFn: (record: any) => soft_delete_attribute_item(record.external_id),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attributes"] }),
-	});
-
-	const deleteMutation = useMutation({
-		mutationFn: (record: any) => delete_attribute_item(record.external_id),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attributes"] }),
-	});
-
-	const columns = useMemo(
+	const columns = useMemo<ColumnDef<AttributeRecord>[]>(
 		() => [
 			{
 				accessorKey: "attribute_name",
 				header: "Name",
 				cell: ({ row }) => <b>{row.original.attribute_name}</b>,
 			},
-			{
-				accessorKey: "external_id",
-				header: "External ID",
-			},
+			{ accessorKey: "external_id", header: "External ID" },
 			{
 				id: "valuesCount",
 				header: "Values",
@@ -110,7 +75,8 @@ export default function GlobalCategories() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ getValue }) => (getValue() ? moment(getValue()).format("YYYY-MM-DD") : "-"),
+				cell: ({ row }) =>
+					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
 			},
 			{
 				id: "status",
@@ -126,87 +92,52 @@ export default function GlobalCategories() {
 							? "Deleted"
 							: "Inactive";
 					return (
-						<div className={item.attribute_status === "Y" ? "tableStatus active" : "tableStatus"}>
-							<p>{statusLabel}</p>
+						<StatusBadge label={statusLabel} active={item.attribute_status === "Y"}>
 							<RowActionButtons
-								onView={() => setViewRecord(item)}
-								onEdit={() => setEditRecord(item)}
-								onSoftDelete={() =>
-									setConfirmAction({
-										title: "Soft Delete Category",
-										message: `Are you sure you want to soft delete "${item.attribute_name}"?`,
-										confirmLabel: "Soft Delete",
-										danger: false,
-										onConfirm: () => softDeleteMutation.mutateAsync(item),
-									})
-								}
-								onDelete={() =>
-									setConfirmAction({
-										title: "Delete Category Permanently",
-										message: `Permanently delete "${item.attribute_name}"? This action cannot be undone.`,
-										confirmLabel: "Delete",
-										danger: true,
-										onConfirm: () => deleteMutation.mutateAsync(item),
-									})
-								}
+								onView={() => crud.setViewRecord(item)}
+								onEdit={() => crud.setEditRecord(item)}
+								onSoftDelete={() => crud.requestSoftDelete(item, item.attribute_name, "Soft Delete Category")}
+								onDelete={() => crud.requestDelete(item, item.attribute_name, "Delete Category Permanently")}
 							/>
-						</div>
+						</StatusBadge>
 					);
 				},
 			},
 		],
-		[softDeleteMutation, deleteMutation]
+		[crud]
 	);
 
 	return (
-		<AdminLayout
-			layoutProps={{
-				title: "Global Categories",
-				description: "Global Categories",
-			}}
-		>
-			<div className="allPageCover">
-				{!isLoading ? (
-					<Fragment>
-						<HeadingGcategory listCount={attributes.length} />
-						<div className="pageBody">
-							<TanStackDataTable
-								data={attributes}
-								columns={columns}
-								searchPlaceholder="Search global categories..."
-								emptyMessage="No categories found"
-							/>
-						</div>
-					</Fragment>
-				) : (
-					<AdminLoading />
-				)}
-			</div>
-			{openMoreListPop && (
-				<ListMoreCategory moreList={moreList} closeMorePopup={closeMorePopup} />
-			)}
-			{openAddCategory && <AddGcategory />}
-			{openGcatValue && <AddGcatValue />}
-			{toastOpen && (
-				<Toast toastMessage={toastMessage} closeToast={closeToast} typeMessage="success" />
-			)}
-			<ViewDetailsModal title="Category Details" record={viewRecord} onClose={() => setViewRecord(null)} />
-			<EditRecordModal
-				title="Edit Category"
-				record={editRecord}
-				fields={ATTR_EDIT_FIELDS}
-				onSave={(values, record) => editMutation.mutateAsync({ values, record })}
-				onClose={() => setEditRecord(null)}
-			/>
-			<ConfirmActionModal
-				open={Boolean(confirmAction)}
-				title={confirmAction?.title}
-				message={confirmAction?.message}
-				confirmLabel={confirmAction?.confirmLabel}
-				danger={confirmAction?.danger}
-				onConfirm={confirmAction?.onConfirm}
-				onClose={() => setConfirmAction(null)}
-			/>
-		</AdminLayout>
+		<CrudManagePage<AttributeRecord>
+			layoutTitle="Global Categories"
+			headingTitle="List of Global Categories"
+			breadcrumb="... / Categories / Global Categories"
+			viewModalTitle="Category Details"
+			editModalTitle="Edit Category"
+			searchPlaceholder="Search global categories..."
+			emptyMessage="No categories found"
+			editFields={ATTR_EDIT_FIELDS}
+			columns={columns}
+			crud={crud}
+			customHeader={<HeadingGcategory listCount={crud.items.length} />}
+			extraContent={
+				<>
+					{openMoreListPop && (
+						<ListMoreCategory
+							moreList={moreList}
+							closeMorePopup={() => {
+								setOpenMoreListPop(false);
+								setMoreList(null);
+							}}
+						/>
+					)}
+					{openAddCategory && <AddGcategory />}
+					{openGcatValue && <AddGcatValue />}
+					{toastOpen && (
+						<Toast toastMessage={toastMessage} closeToast={closeToast} typeMessage="success" />
+					)}
+				</>
+			}
+		/>
 	);
 }

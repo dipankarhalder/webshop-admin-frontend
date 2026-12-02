@@ -3,7 +3,8 @@ import { useContext } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useQueryClient } from "@tanstack/react-query";
-import { HiOutlineRefresh } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { Refresh } from "@/ui/wsIcons";
 import { GlobalCategoryContext } from "@/admin/globalcatAdminContext";
 import AdminPopup from "@/shared/adminPopup";
 
@@ -61,7 +62,7 @@ export default function AddGcategory() {
                     </div>
                     {isAdded ? (
                         <div className="waitBtn">
-                            <HiOutlineRefresh /> Please wait...
+                            <WsIcon icon={Refresh} /> Please wait...
                         </div>
                     ) : (
                         <button type="submit" className="authBtn">

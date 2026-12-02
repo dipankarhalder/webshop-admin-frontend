@@ -2,17 +2,12 @@ import moment from "moment";
 import Link from "next/link";
 import Image from "next/image";
 import { GameAdminContext } from "@/admin/gameAdminContext";
-import { useOnClickOutside } from "@/useHooks/useOnClickOutside";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useContext, useRef, useState } from "react";
 import { UPDATEIMG, UPLOADING, MULTIUPLOADING } from "@/config/coreRoute";
 import { imagePlaceholder } from "@/config/coreFunc";
-import {
-	HiDotsHorizontal,
-	HiChevronDown,
-	HiChevronUp,
-	HiOutlinePhotograph,
-	// HiOutlineSaveAs,
-} from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { DotsHorizontal, ChevronDown, ChevronUp, Photograph } from "@/ui/wsIcons";
 
 export default function ListGames() {
 	const dropRef = useRef(null);
@@ -36,17 +31,17 @@ export default function ListGames() {
 			<div className="appTableHeader">
 				<div className="tableGameName" onClick={() => filterByName("ascending")}>
 					Name
-					{sortName === "ascending" ? <HiChevronDown /> : <HiChevronUp />}
+					{sortName === "ascending" ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />}
 				</div>
 				<div className="tableGameId" onClick={() => filterById("idAsc")}>
 					ID
-					{sortId === "idAsc" ? <HiChevronDown /> : <HiChevronUp />}
+					{sortId === "idAsc" ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />}
 				</div>
 				<div className="tableAddDate">Create Date</div>
 				<div className="tableUpdateDate">Update Date</div>
 				<div className="tableStatus" onClick={() => filterByStatus("active")}>
 					Status
-					{sortStatus === "active" ? <HiChevronDown /> : <HiChevronUp />}
+					{sortStatus === "active" ? <WsIcon icon={ChevronDown} /> : <WsIcon icon={ChevronUp} />}
 				</div>
 			</div>
 			<div className="appTableBody">
@@ -99,7 +94,7 @@ export default function ListGames() {
 								onClick={() => selectIdFromList(idx)}
 							>
 								<span>
-									<HiDotsHorizontal />
+									<WsIcon icon={DotsHorizontal} />
 								</span>
 							</div>
 							{selectId === idx && (
@@ -116,7 +111,7 @@ export default function ListGames() {
 													},
 												}}
 											>
-												<HiOutlinePhotograph /> Update Images
+												<WsIcon icon={Photograph} /> Update Images
 											</Link>
 										</li>
 									</ul>

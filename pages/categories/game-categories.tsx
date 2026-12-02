@@ -1,31 +1,25 @@
 import moment from "moment";
-import { useEffect, useMemo, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { HiPlus } from "react-icons/hi";
-import AdminLayout from "@/layout/adminLayout";
-import AdminLoading from "@/shared/adminLoading";
-import TanStackDataTable from "@/shared/TanStackDataTable";
-import { redirectToLogin, ensureGameId } from "@/config/coreFunc";
+import { useMemo } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import CrudManagePage from "@/shared/CrudManagePage";
+import { RowActionButtons } from "@/shared/CrudActionModals";
+import { StatusBadge } from "@/ui";
+import { useCrudModule } from "@/hooks/useCrudModule";
+import { ensureGameId } from "@/config/coreFunc";
 import { get_all_attribute_items, add_attribute_item } from "@/actions/attribute";
 import {
 	edit_attribute_item,
 	soft_delete_attribute_item,
 	delete_attribute_item,
 } from "@/actions/crud";
-import {
-	RowActionButtons,
-	ViewDetailsModal,
-	EditRecordModal,
-	CreateRecordModal,
-	ConfirmActionModal,
-} from "@/shared/CrudActionModals";
+import type { AttributeRecord, CrudField } from "@/types";
 
-const ATTR_CREATE_FIELDS = [
+const ATTR_CREATE_FIELDS: CrudField[] = [
 	{ name: "external_id", label: "External ID", required: true, placeholder: "e.g. weapon_type" },
 	{ name: "attribute_name", label: "Category Name", required: true, placeholder: "e.g. Weapon Type" },
 ];
 
-const ATTR_EDIT_FIELDS = [
+const ATTR_EDIT_FIELDS: CrudField[] = [
 	{ name: "attribute_name", label: "Category Name", required: true },
 	{
 		name: "attribute_status",
@@ -40,79 +34,33 @@ const ATTR_EDIT_FIELDS = [
 ];
 
 export default function GameCategories() {
-	const queryClient = useQueryClient();
-	const [createOpen, setCreateOpen] = useState(false);
-	const [viewRecord, setViewRecord] = useState(null);
-	const [editRecord, setEditRecord] = useState(null);
-	const [confirmAction, setConfirmAction] = useState(null);
-
-	useEffect(() => {
-		redirectToLogin();
-	}, []);
-
-	const { data: categories = [], isLoading } = useQuery({
+	const crud = useCrudModule<AttributeRecord>({
 		queryKey: ["attributes", "game"],
-		queryFn: async () => {
+		invalidateKeys: [["attributes"]],
+		fetchItems: async () => {
 			const res = await get_all_attribute_items();
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load categories");
 			return res.data?.data || [];
 		},
-	});
-
-	const createMutation = useMutation({
-		mutationFn: async (values: Record<string, any>) => {
+		createItem: async (values) => {
 			const gameId = await ensureGameId();
-			if (!gameId) {
-				throw new Error("No game found. Please create or select a game first.");
-			}
-			const res = await add_attribute_item({
-				game_xsolla_id: gameId,
-				...values,
-			});
-			if (res?.status !== 201 && res?.status !== 200) {
-				throw new Error(res?.data?.message || "Failed to create category.");
-			}
-			return res;
+			if (!gameId) throw new Error("No game found. Please create or select a game first.");
+			return add_attribute_item({ game_xsolla_id: gameId, ...values });
 		},
-		onSuccess: () => {
-			setCreateOpen(false);
-			queryClient.invalidateQueries({ queryKey: ["attributes"] });
-		},
+		editItem: (values, record) =>
+			edit_attribute_item({ external_id: record.external_id, ...values }),
+		softDeleteItem: (record) => soft_delete_attribute_item(record.external_id),
+		deleteItem: (record) => delete_attribute_item(record.external_id),
 	});
 
-	const editMutation = useMutation({
-		mutationFn: ({ values, record }: { values: Record<string, any>; record: any }) =>
-			edit_attribute_item({
-				external_id: record.external_id,
-				...values,
-			}),
-		onSuccess: () => {
-			setEditRecord(null);
-			queryClient.invalidateQueries({ queryKey: ["attributes"] });
-		},
-	});
-
-	const softDeleteMutation = useMutation({
-		mutationFn: (record: any) => soft_delete_attribute_item(record.external_id),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attributes"] }),
-	});
-
-	const deleteMutation = useMutation({
-		mutationFn: (record: any) => delete_attribute_item(record.external_id),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attributes"] }),
-	});
-
-	const columns = useMemo(
+	const columns = useMemo<ColumnDef<AttributeRecord>[]>(
 		() => [
 			{
 				accessorKey: "attribute_name",
 				header: "Name",
 				cell: ({ row }) => <b>{row.original.attribute_name}</b>,
 			},
-			{
-				accessorKey: "external_id",
-				header: "External ID",
-			},
+			{ accessorKey: "external_id", header: "External ID" },
 			{
 				id: "valuesCount",
 				header: "Values",
@@ -121,7 +69,8 @@ export default function GameCategories() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ getValue }) => (getValue() ? moment(getValue()).format("YYYY-MM-DD") : "-"),
+				cell: ({ row }) =>
+					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
 			},
 			{
 				id: "status",
@@ -137,89 +86,36 @@ export default function GameCategories() {
 							? "Deleted"
 							: "Inactive";
 					return (
-						<div className={item.attribute_status === "Y" ? "tableStatus active" : "tableStatus"}>
-							<p>{statusLabel}</p>
+						<StatusBadge label={statusLabel} active={item.attribute_status === "Y"}>
 							<RowActionButtons
-								onView={() => setViewRecord(item)}
-								onEdit={() => setEditRecord(item)}
-								onSoftDelete={() =>
-									setConfirmAction({
-										title: "Soft Delete Category",
-										message: `Are you sure you want to soft delete "${item.attribute_name}"?`,
-										confirmLabel: "Soft Delete",
-										danger: false,
-										onConfirm: () => softDeleteMutation.mutateAsync(item),
-									})
-								}
-								onDelete={() =>
-									setConfirmAction({
-										title: "Delete Category Permanently",
-										message: `Permanently delete "${item.attribute_name}"? This action cannot be undone.`,
-										confirmLabel: "Delete",
-										danger: true,
-										onConfirm: () => deleteMutation.mutateAsync(item),
-									})
-								}
+								onView={() => crud.setViewRecord(item)}
+								onEdit={() => crud.setEditRecord(item)}
+								onSoftDelete={() => crud.requestSoftDelete(item, item.attribute_name, "Soft Delete Category")}
+								onDelete={() => crud.requestDelete(item, item.attribute_name, "Delete Category Permanently")}
 							/>
-						</div>
+						</StatusBadge>
 					);
 				},
 			},
 		],
-		[softDeleteMutation, deleteMutation]
+		[crud]
 	);
 
 	return (
-		<AdminLayout layoutProps={{ title: "Game Categories", description: "Game Categories" }}>
-			<div className="allPageCover">
-				<div className="pageHeading">
-					<div className="appPageHeadingLeft">
-						<h2>
-							Game Categories <b>{!isLoading && `${categories.length} items`}</b>
-						</h2>
-						<div className="appBradecum">... / Categories / Game Categories</div>
-					</div>
-					<button type="button" className="crudCreateBtn" onClick={() => setCreateOpen(true)}>
-						<HiPlus /> Create Category
-					</button>
-				</div>
-				<div className="pageBody">
-					{!isLoading ? (
-						<TanStackDataTable
-							data={categories}
-							columns={columns}
-							searchPlaceholder="Search game categories..."
-							emptyMessage="No game categories found"
-						/>
-					) : (
-						<AdminLoading />
-					)}
-				</div>
-			</div>
-			<CreateRecordModal
-				title="Create Game Category"
-				open={createOpen}
-				fields={ATTR_CREATE_FIELDS}
-				onCreate={(values) => createMutation.mutateAsync(values)}
-				onClose={() => setCreateOpen(false)}
-			/>
-			<ViewDetailsModal title="Category Details" record={viewRecord} onClose={() => setViewRecord(null)} />
-			<EditRecordModal
-				title="Edit Category"
-				record={editRecord}
-				fields={ATTR_EDIT_FIELDS}
-				onSave={(values, record) => editMutation.mutateAsync({ values, record })}
-				onClose={() => setEditRecord(null)}
-			/>
-			<ConfirmActionModal
-				open={Boolean(confirmAction)}
-				title={confirmAction?.title}
-				message={confirmAction?.message}
-				confirmLabel={confirmAction?.confirmLabel}
-				danger={confirmAction?.danger}
-				onConfirm={confirmAction?.onConfirm}
-				onClose={() => setConfirmAction(null)}
-			/>
-		</AdminLayout>
+		<CrudManagePage<AttributeRecord>
+			layoutTitle="Game Categories"
+			headingTitle="Game Categories"
+			breadcrumb="... / Categories / Game Categories"
+			createButtonLabel="Create Category"
+			createModalTitle="Create Game Category"
+			viewModalTitle="Category Details"
+			editModalTitle="Edit Category"
+			searchPlaceholder="Search game categories..."
+			emptyMessage="No game categories found"
+			createFields={ATTR_CREATE_FIELDS}
+			editFields={ATTR_EDIT_FIELDS}
+			columns={columns}
+			crud={crud}
+		/>
 	);
 }

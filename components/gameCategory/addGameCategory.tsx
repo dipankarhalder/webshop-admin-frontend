@@ -2,7 +2,8 @@ import { useState, useContext } from "react";
 import AdminPopup from "@/shared/adminPopup";
 import { replaceString } from "@/config/coreFunc";
 import { AttributeAdminContext } from "@/admin/attributeAdminContext";
-import { HiOutlineRefresh } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { Refresh } from "@/ui/wsIcons";
 
 export default function AddGameCategory() {
     const {
@@ -62,7 +63,7 @@ export default function AddGameCategory() {
                     </div>
                     {btnState ? (
                         <div className="waitBtn">
-                            <HiOutlineRefresh /> Please wait...
+                            <WsIcon icon={Refresh} /> Please wait...
                         </div>
                     ) : (
                         <button type="submit" className="authBtn">Save Info</button>

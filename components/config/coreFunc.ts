@@ -6,13 +6,15 @@ export const setToStorage = (key, value) => {
 	}
 };
 
-export const redirectToLogin = () => {
-	let findToken;
-	if (typeof window !== "undefined") {
-		findToken = localStorage.getItem("token");
+export const redirectToLogin = async () => {
+	if (typeof window === "undefined") return;
+	const { getAccessToken } = await import("../../services/tokenStore");
+	const { refreshMemoryAccessToken } = await import("../../services/coreConfig");
+	let token = getAccessToken();
+	if (!token) {
+		token = (await refreshMemoryAccessToken()) || "";
 	}
-
-	if (!findToken) {
+	if (!token) {
 		window.location.href = "/login";
 	}
 };

@@ -1,15 +1,5 @@
-import {
-  HiOutlineViewGridAdd,
-  HiOutlineUserCircle,
-  HiOutlinePuzzle,
-  HiOutlineColorSwatch,
-  HiOutlineCurrencyDollar,
-  HiOutlineDuplicate,
-  HiOutlineCube,
-  HiOutlineGift,
-  HiOutlineSwitchHorizontal,
-  HiOutlineExternalLink,
-} from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { ViewGridAdd, UserCircle, Puzzle, ColorSwatch, CurrencyDollar, Duplicate, Cube, Gift, SwitchHorizontal, ExternalLink } from "@/ui/wsIcons";
 
 import {
   DASHBOARD,
@@ -30,12 +20,12 @@ export const adminSideBarInfo = [
   {
     name: "Dashboard",
     linksItem: DASHBOARD,
-    icons: <HiOutlineViewGridAdd />,
+    icons: <WsIcon icon={ViewGridAdd} />,
     subChild: false,
   },
   {
     name: "Users",
-    icons: <HiOutlineUserCircle />,
+    icons: <WsIcon icon={UserCircle} />,
     subChild: true,
     subChildList: [
       {
@@ -52,7 +42,7 @@ export const adminSideBarInfo = [
   },
   {
     name: "Games",
-    icons: <HiOutlinePuzzle />,
+    icons: <WsIcon icon={Puzzle} />,
     subChild: true,
     subChildList: [
       {
@@ -64,7 +54,7 @@ export const adminSideBarInfo = [
   },
   {
     name: "Categories",
-    icons: <HiOutlineColorSwatch />,
+    icons: <WsIcon icon={ColorSwatch} />,
     subChild: true,
     subChildList: [
       {
@@ -81,7 +71,7 @@ export const adminSideBarInfo = [
   },
   {
     name: "Currencies",
-    icons: <HiOutlineCurrencyDollar />,
+    icons: <WsIcon icon={CurrencyDollar} />,
     subChild: true,
     subChildList: [
       {
@@ -98,7 +88,7 @@ export const adminSideBarInfo = [
   },
   {
     name: "Items",
-    icons: <HiOutlineDuplicate />,
+    icons: <WsIcon icon={Duplicate} />,
     subChild: true,
     subChildList: [
       {
@@ -110,7 +100,7 @@ export const adminSideBarInfo = [
   },
   {
     name: "Bundles",
-    icons: <HiOutlineCube />,
+    icons: <WsIcon icon={Cube} />,
     subChild: true,
     subChildList: [
       {
@@ -122,7 +112,7 @@ export const adminSideBarInfo = [
   },
   {
     name: "Discounts",
-    icons: <HiOutlineGift />,
+    icons: <WsIcon icon={Gift} />,
     subChild: true,
     subChildList: [
       {
@@ -134,7 +124,7 @@ export const adminSideBarInfo = [
   },
   {
     name: "Transactions",
-    icons: <HiOutlineSwitchHorizontal />,
+    icons: <WsIcon icon={SwitchHorizontal} />,
     subChild: true,
     subChildList: [
       {
@@ -147,7 +137,7 @@ export const adminSideBarInfo = [
   {
     name: "Logout",
     linksItem: "",
-    icons: <HiOutlineExternalLink />,
+    icons: <WsIcon icon={ExternalLink} />,
     subChild: false,
   },
 ];

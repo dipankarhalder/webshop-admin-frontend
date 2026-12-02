@@ -2,12 +2,13 @@ import * as yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
-import { useState, useContext } from "react";
+import { useContext } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { HiEye, HiEyeOff, HiOutlineRefresh } from "react-icons/hi";
+import { Refresh } from "@/ui/wsIcons";
 import { ADMIN } from "@/config/coreRoute";
 import { Toast } from '@/shared/toast';
 import { AuthAdminContext } from "@/admin/authAdminContext";
+import { WsIcon, PasswordInput } from "@/ui";
 import mainLogo from "@/images/logo.png";
 import AuthLayout from "@/layout/authLayout";
 
@@ -25,8 +26,6 @@ const schema = yup.object().shape({
 
 export default function Login() {
     const { isLogin, handle_signin, toastMessage, toastOpen, closeToast } = useContext(AuthAdminContext);
-    const [passwordShown, setPasswordShown] = useState(false);
-    const togglePasswordVisiblity = () => setPasswordShown(!passwordShown);
 
     const {
         reset,
@@ -81,31 +80,19 @@ export default function Login() {
                                         <p className="errorMsg">{String(errors.email?.message || "")}</p>
                                     )}
                             </div>
-                            <div className="fieldItem">
-                                <input
-                                    type={passwordShown ? "text" : "password"}
-                                    {...register("password")}
-                                    placeholder="Password"
-                                    className={
-                                        errors.password?.type === "required" ||
-                                            errors.password?.type === "min" ||
-                                            errors.password?.type === "max"
-                                            ? "errorField"
-                                            : ""
-                                    }
-                                />
-                                <span onClick={() => togglePasswordVisiblity()}>
-                                    {passwordShown ? <HiEyeOff /> : <HiEye />}
-                                </span>
-                                {(errors.password?.type === "required" ||
+                            <PasswordInput
+                                {...register("password")}
+                                placeholder="Password"
+                                hasError={Boolean(
+                                    errors.password?.type === "required" ||
                                     errors.password?.type === "min" ||
-                                    errors.password?.type === "max") && (
-                                        <p className="errorMsg">{String(errors.password?.message || "")}</p>
-                                    )}
-                            </div>
+                                    errors.password?.type === "max"
+                                )}
+                                errorMessage={String(errors.password?.message || "")}
+                            />
                             {isLogin ? (
                                 <div className="pleaseWaitBtn">
-                                    <HiOutlineRefresh /> Please wait...
+                                    <WsIcon icon={Refresh} /> Please wait...
                                 </div>
                             ) : (
                                 <button type="submit" onClick={reset} className="authBtn">

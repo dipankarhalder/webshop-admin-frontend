@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { HiX, HiOutlineRefresh, HiChevronDown } from "react-icons/hi";
+import { WsIcon } from "@/ui";
+import { XIcon, Refresh, ChevronDown } from "@/ui/wsIcons";
 
 export default function SelectBox({
   icon,
@@ -31,16 +32,16 @@ export default function SelectBox({
         </div>
         {reset && (
           <span onClick={() => resetDropDownList()}>
-            <HiOutlineRefresh />
+            <WsIcon icon={Refresh} />
           </span>
         )}
         {arrow ? (
           <span onClick={() => toggleDropDownList()}>
-            <HiChevronDown />
+            <WsIcon icon={ChevronDown} />
           </span>
         ) : (
           <span onClick={() => closeDropDownList()}>
-            <HiX />
+            <WsIcon icon={XIcon} />
           </span>
         )}
       </div>
