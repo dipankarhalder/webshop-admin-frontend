@@ -1,0 +1,28 @@
+#!/bin/sh
+
+commit_msg_file="$1"
+commit_msg=$(grep -v '^[[:space:]]*#' "$commit_msg_file" | head -n 1)
+
+# Allow git-generated merge, revert, fixup, and squash commits
+case "$commit_msg" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *)
+    exit 0
+    ;;
+esac
+
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+
+if ! printf '%s\n' "$commit_msg" | grep -Eq "$pattern"; then
+  echo "Invalid commit message: \"$commit_msg\""
+  echo ""
+  echo "Commit messages must follow Conventional Commits:"
+  echo "  <type>(<optional-scope>): <description>"
+  echo ""
+  echo "Allowed types:"
+  echo "  feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert"
+  echo ""
+  echo "Examples:"
+  echo "  feat: add hot reload docker dev config"
+  echo "  fix(auth): handle expired refresh token"
+  exit 1
+fi

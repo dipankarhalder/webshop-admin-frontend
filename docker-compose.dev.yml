@@ -1,0 +1,29 @@
+services:
+  ws-admin-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    container_name: ws-admin-frontend-dev
+    ports:
+      - "${ADMIN_FRONTEND_PORT:-3000}:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+      - NEXT_TELEMETRY_DISABLED=1
+      - NEXT_PUBLIC_API_GATEWAY_URL=${NEXT_PUBLIC_API_GATEWAY_URL:-}
+      - NEXT_PUBLIC_AUTH_API_URL=${NEXT_PUBLIC_AUTH_API_URL:-http://localhost:8000}
+      - NEXT_PUBLIC_SETTINGS_API_URL=${NEXT_PUBLIC_SETTINGS_API_URL:-http://localhost:8001}
+      - NEXT_PUBLIC_GAMES_API_URL=${NEXT_PUBLIC_GAMES_API_URL:-http://localhost:8002}
+      - NEXT_PUBLIC_ATTRIBUTES_API_URL=${NEXT_PUBLIC_ATTRIBUTES_API_URL:-http://localhost:8003}
+      - NEXT_PUBLIC_ITEMS_API_URL=${NEXT_PUBLIC_ITEMS_API_URL:-http://localhost:8004}
+      - NEXT_PUBLIC_BUNDLES_API_URL=${NEXT_PUBLIC_BUNDLES_API_URL:-http://localhost:8005}
+      - NEXT_PUBLIC_CURRENCY_API_URL=${NEXT_PUBLIC_CURRENCY_API_URL:-http://localhost:8006}
+      - NEXT_PUBLIC_TRANSACTIONS_API_URL=${NEXT_PUBLIC_TRANSACTIONS_API_URL:-http://localhost:8007}
+      - NEXT_PUBLIC_USERS_API_URL=${NEXT_PUBLIC_USERS_API_URL:-http://localhost:8008}
+    restart: unless-stopped
