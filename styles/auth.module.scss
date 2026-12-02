@@ -1,0 +1,748 @@
+@import "./core/fonts.scss";
+@import "./core/color.scss";
+@import "./core/mixin.scss";
+
+.authShell {
+  :global {
+    .authPageCover {
+    @include inwidth(left, 100%);
+
+    background: {
+        image: url("../public/images/bgAuth.jpg");
+        size: cover;
+        position: left center;
+    }
+
+    min-height: 100vh;
+    padding: 24px 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    @media (max-width: 570px) {
+        padding: 20px 10px;
+        @include box();
+    }
+
+    .authCenter {
+        border: 2px solid $authbg;
+        width: 520px;
+        max-width: 100%;
+        padding: 50px 75px;
+        @include radius(16px);
+        background: rgba(7, 7, 7, 0.3);
+
+        @media (max-width: 570px) {
+            padding: 40px 28px;
+        }
+
+        @media (max-width: 428px) {
+            padding: 32px 22px;
+        }
+
+        .logo {
+            margin-bottom: 20px;
+            @include inwidth(left, auto);
+            @include relative($left: 50%);
+            @include transform(translateX(-50%));
+
+            a {
+                @include inwidth(left, auto);
+
+                img {
+                    @include inwidth(left, 100%);
+                }
+            }
+        }
+
+        h2 {
+            color: $white;
+            @include font(md, 18px);
+            @include inwidth(left, 100%);
+            text-align: center;
+
+            @media (max-width: 428px) {
+                @include font(md, 15px);
+            }
+        }
+
+        .authCoverInsight {
+            @include inwidth(left, 100%);
+            margin: 80px 0px 20px;
+
+            @media (max-width: 428px) {
+                margin: 50px 0px 0px;
+            }
+
+            .nameFieldsGrid {
+                @include inwidth(left, 100%);
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+
+                @media (max-width: 428px) {
+                    grid-template-columns: 1fr;
+                    gap: 0px;
+                }
+            }
+
+            .fieldItem {
+                @include inwidth(left, 100%);
+                position: relative;
+                margin-bottom: 16px;
+
+                input {
+                    @include inwidth(left, 100%);
+                    @include font(15px, $reg);
+                    @include radius(8px);
+                    color: $white;
+                    height: 60px;
+                    border: none;
+                    padding: 6px 30px;
+                    background: $inputBg;
+
+                    &::placeholder {
+                        color: $authText;
+                        opacity: 1;
+                    }
+
+                    &:focus {
+                        outline: 1px solid rgba($white, 0.28);
+                    }
+
+                    &.hasPasswordToggle {
+                        padding-right: 48px;
+                    }
+
+                    &:-webkit-autofill,
+                    &:-webkit-autofill:hover,
+                    &:-webkit-autofill:focus,
+                    &:-webkit-autofill:active {
+                        -webkit-box-shadow: 0 0 0 1000px $inputBg inset !important;
+                        box-shadow: 0 0 0 1000px $inputBg inset !important;
+                        -webkit-text-fill-color: $white !important;
+                        caret-color: $white;
+                        transition: background-color 9999s ease-in-out 0s;
+                    }
+
+                    &.errorField {
+                        border: 1px solid $red;
+                        background: rgba(245, 0, 49, 0.08);
+                    }
+
+                    @media (max-width: 428px) {
+                        height: 46px;
+                    }
+                }
+
+                .phoneInputRow {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    width: 100%;
+
+                    .phoneDialCodeBox {
+                        height: 60px;
+                        padding: 0px 18px;
+                        @include radius(8px);
+                        background: $inputBg;
+                        color: $white;
+                        @include font(15px, $med);
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 6px;
+                        white-space: nowrap;
+                        flex-shrink: 0;
+
+                        @media (max-width: 428px) {
+                            height: 46px;
+                            padding: 0px 14px;
+                            font-size: 14px;
+                        }
+                    }
+
+                    input {
+                        float: none;
+                        flex: 1;
+                        width: auto;
+                        min-width: 0;
+                    }
+                }
+
+                .wsCountrySelect {
+                    position: relative;
+                    width: 100%;
+
+                    .wsCountryTrigger {
+                        width: 100%;
+                        height: 60px;
+                        padding: 6px 30px;
+                        @include radius(8px);
+                        border: none;
+                        background: $inputBg;
+                        color: $white;
+                        @include font(15px, $reg);
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        cursor: pointer;
+                        text-align: left;
+
+                        &:focus {
+                            outline: 1px solid rgba($white, 0.28);
+                        }
+
+                        @media (max-width: 428px) {
+                            height: 46px;
+                        }
+                    }
+
+                    .wsCountryTriggerLeft {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 10px;
+                        min-width: 0;
+                    }
+
+                    .wsCountryFlag {
+                        font-size: 17px;
+                        line-height: 1;
+                    }
+
+                    .wsCountryName {
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+
+                    .wsCountryDialCode {
+                        color: $authbg;
+                        font-weight: $med;
+                    }
+
+                    .wsCountryDropdown {
+                        position: absolute;
+                        top: calc(100% + 6px);
+                        left: 0;
+                        right: 0;
+                        z-index: 50;
+                        background: #202124;
+                        border: 1px solid #383a40;
+                        @include radius(8px);
+                        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+                        padding: 8px;
+                    }
+
+                    input.wsCountrySearch {
+                        float: none;
+                        width: 100%;
+                        height: 38px;
+                        padding: 6px 12px;
+                        margin-bottom: 6px;
+                        background: $inputBg;
+                        color: $white;
+                        border: 1px solid #3d3f45;
+                        @include radius(6px);
+                        @include font(13px, $reg);
+
+                        @media (max-width: 428px) {
+                            height: 36px;
+                        }
+                    }
+
+                    .wsCountryList {
+                        list-style: none;
+                        margin: 0;
+                        padding: 0;
+                        max-height: 180px;
+                        overflow-y: auto;
+                    }
+
+                    .wsCountryOption {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        padding: 9px 10px;
+                        @include radius(6px);
+                        cursor: pointer;
+                        @include font(14px, $reg);
+                        color: $white;
+
+                        &:hover {
+                            background: rgba($white, 0.08);
+                        }
+
+                        &.isSelected {
+                            background: rgba($white, 0.14);
+                        }
+                    }
+
+                    .wsCountryEmpty {
+                        padding: 8px 10px;
+                        @include font(13px, $reg);
+                        color: $authText;
+                    }
+                }
+
+                &>span {
+                    @include absolute($right: 18px, $top: 20px);
+                    @include icons(20px);
+                    color: darken($white, 10%);
+                    cursor: pointer;
+                    z-index: 2;
+
+                    &>svg {
+                        @include icons(20px);
+                    }
+
+                    @media (max-width: 428px) {
+                        top: 13px;
+                    }
+                }
+
+                &>p.errorMsg {
+                    @include inwidth(left, 100%);
+                    @include font(13px, $reg);
+                    margin-top: 4px;
+                    color: $red;
+                }
+            }
+
+            .registerSuccessMsg {
+                @include inwidth(left, 100%);
+                color: $green;
+                @include font(13px, $med);
+                margin-bottom: 12px;
+            }
+
+            .errorMainMsg {
+                @include inwidth(left, 100%);
+                @include font(13px, $reg);
+                margin-bottom: 20px;
+                color: $red;
+            }
+
+            .fieldRowSelect {
+                @include inwidth(left, 100%);
+                position: relative;
+                margin-bottom: 16px;
+
+                h6 {
+                    color: $white;
+                    @include font(md, 18px);
+                    @include inwidth(left, 100%);
+                    text-align: center;
+                    margin-bottom: 12px;
+                }
+
+                .menuFlags {
+                    @include inwidth(left, 100%);
+                    position: relative;
+
+                    &>button {
+                        @include inwidth(left, 100%);
+                        @include font(15px, $reg);
+                        @include radius(8px);
+                        color: $white;
+                        height: 60px;
+                        border: none;
+                        padding: 6px 30px;
+                        background: $inputBg;
+                        border: 0px solid $trans;
+                    }
+
+                    &>ul {
+                        top: 60px;
+                        margin-top: 0px;
+                    }
+                }
+            }
+
+            .fieldRowDob {
+                @include inwidth(left, 100%);
+                position: relative;
+                margin-bottom: 16px;
+                display: flex;
+                flex-wrap: wrap;
+
+                h6 {
+                    color: $white;
+                    @include font(md, 18px);
+                    @include inwidth(left, 100%);
+                    text-align: center;
+                    margin-bottom: 12px;
+                }
+
+                .days {
+                    @include inwidth(left, calc(30% - 16px));
+                    margin-right: 16px;
+                }
+
+                .months {
+                    @include inwidth(left, calc(30% - 16px));
+                    margin-right: 16px;
+                }
+
+                .years {
+                    @include inwidth(left, 40%);
+                }
+            }
+
+            .rowField {
+                @include inwidth(left, 100%);
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 100px;
+
+                @media (max-width: 428px) {
+                    margin-bottom: 40px;
+                }
+
+                .authCheck {
+                    float: left;
+                    cursor: pointer;
+
+                    &>svg {
+                        color: $white;
+                        @include icons(20px);
+                        margin-right: 8px;
+                    }
+
+                    &>span.roundCheck {
+                        @include icons(18.9px);
+                        @include radius(50%);
+                        margin-right: 8px;
+                        border: 2px solid $authText;
+                    }
+
+                    p {
+                        float: left;
+                        @include font(14px, $reg);
+                        color: $authText;
+                    }
+                }
+
+                .linkForgot {
+                    @include font(14px, $reg);
+                    color: $authText;
+                }
+            }
+
+            .gapTopReg {
+                @include inwidth(left, 100%);
+                height: 30px;
+            }
+
+            .gapReg {
+                @include inwidth(left, 100%);
+                height: 65px;
+            }
+
+            .gapThrReg {
+                @include inwidth(left, 100%);
+                height: 160px;
+            }
+
+            .topNote {
+                @include inwidth(left, calc(100% + 20px));
+                text-align: center;
+                color: $white;
+                @include font(13px, $med);
+                margin-bottom: 30px;
+                margin-left: -10px;
+            }
+
+            .informationbox {
+                @include inwidth(left, 100%);
+                padding: 24px 30px;
+                @include box();
+                @include radius(8px);
+                border: 1px solid darken($authbg, 16%);
+                display: flex;
+                flex-direction: column;
+
+                .rowInformation {
+                    display: flex;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    margin-bottom: 20px;
+
+                    .rowLeft {
+                        @include inwidth(left, calc(100% - 50px));
+
+                        p,
+                        b {
+                            @include inwidth(left, 100%);
+                        }
+
+                        p {
+                            @include font(13px, $reg);
+                            margin-bottom: 4px;
+                            color: $white;
+                        }
+
+                        b {
+                            font-style: normal;
+                            @include font(rg, 16px);
+                            color: lighten($outl, 2%);
+                        }
+                    }
+
+                    .editbtn {
+                        @include inwidth(right, 50px);
+                        margin-top: 6px;
+
+                        &>span {
+                            @include inwidth(left, 100%);
+                            @include font(md, 10px);
+                            @include radius(40px);
+                            color: $black;
+                            padding: 4px 7px;
+                            @include box();
+                            background: $white;
+                            text-transform: uppercase;
+
+                            &>svg {
+                                @include icons(12px);
+                                color: $black;
+                                margin-right: 2px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        &.authCenterRegister {
+            padding: 44px 56px;
+
+            @media (max-width: 570px) {
+                padding: 36px 24px;
+            }
+
+            .authCoverInsight {
+                margin: 34px 0px 6px;
+
+                @media (max-width: 428px) {
+                    margin: 26px 0px 0px;
+                }
+
+                .fieldItem {
+                    input {
+                        padding: 6px 20px;
+
+                        &.hasPasswordToggle {
+                            padding-right: 48px;
+                        }
+                    }
+
+                    .wsCountrySelect {
+                        .wsCountryTrigger {
+                            padding: 6px 20px;
+                        }
+                    }
+                }
+            }
+        }
+
+        .coverOtpWrapper {
+            @include inwidth(left, 100%);
+            margin-top: 108px;
+
+            h3 {
+                color: $white;
+                @include font(md, 18px);
+                @include inwidth(left, 100%);
+                text-align: center;
+                margin-bottom: 36px;
+            }
+
+            .coverOtpInsight {
+                @include inwidth(left, 100%);
+
+                .fieldItemOtp {
+                    @include inwidth(left, 100%);
+                    margin-bottom: 100px;
+
+                    .inputWrap {
+                        display: flex;
+                        flex-direction: row;
+                        justify-content: center;
+
+                        input {
+                            @include inwidth(left, 70px !important);
+                            @include font(rg, 18px);
+                            @include radius(8px);
+                            text-align: center;
+                            line-height: 70px !important;
+                            margin-right: 24px;
+                            background: $inputBg;
+                            color: $white;
+                            height: 70px !important;
+                            border: none;
+
+                            &:last-child {
+                                margin-right: 0px;
+                            }
+                        }
+                    }
+
+                    .resendDiv {
+                        @include inwidth(left, 100%);
+                        display: flex;
+                        flex-direction: column;
+                        flex-wrap: wrap;
+
+                        &>span {
+                            color: $white;
+                            @include font(14px, $reg);
+                            margin-top: 50px;
+                            text-align: center;
+                        }
+
+                        button {
+                            position: relative;
+                            left: 50%;
+                            width: 34%;
+                            @include font(12px, $med);
+                            color: $white;
+                            text-decoration: underline;
+                            background: $trans;
+                            margin-top: 10px;
+                            transform: translateX(-50%);
+                            border: 0px solid $trans;
+                            @include radius(4px);
+
+                            &[disabled] {
+                                color: $gray;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+.signupbtn {
+    @include inwidth(left, 100%);
+    display: flex;
+    justify-content: center;
+
+    a {
+        color: $white;
+        @include font(15px, $reg);
+        margin-top: 16px;
+    }
+}
+
+.widthFull {
+    @include inwidth(left, 100%);
+
+    .backBtn {
+        @include inwidth(left, 48%);
+        border: 0px solid $trans;
+        text-align: center;
+        margin-right: 4%;
+        @include lheight(56px);
+        background: $inputBg;
+        @include radius(8px);
+        color: $white;
+        cursor: pointer;
+        text-transform: uppercase;
+        @include font(18px, $bold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &>svg {
+            margin-right: 30px;
+        }
+    }
+
+    .authBtn {
+        @include inwidth(left, 48% !important);
+        border: 0px solid $trans;
+        text-align: center;
+        @include lheight(56px);
+        background: $white;
+        @include radius(8px);
+        color: $black;
+        cursor: pointer;
+        text-transform: uppercase;
+        @include font(18px, $bold);
+    }
+}
+
+.authCheckFive {
+    @include inwidth(left, 100%);
+    cursor: pointer;
+    margin: 30px 0px;
+
+    &>svg {
+        color: $white;
+        @include icons(20px);
+        margin-right: 8px;
+    }
+
+    &>span.roundCheck {
+        @include icons(18.9px);
+        @include radius(50%);
+        margin-right: 8px;
+        border: 2px solid $authText;
+    }
+
+    p {
+        @include inwidth(right, calc(100% - 30px));
+        @include font(13px, $reg);
+        color: $authText;
+
+        em {
+            color: $white;
+            font-style: normal;
+            text-decoration: underline;
+        }
+    }
+}
+
+.processDone {
+    @include inwidth(left, 100%);
+    margin: 50px 0px 20px;
+
+    &>span {
+        @include icons(140px);
+        background: #141a15;
+        padding: 20px;
+        @include box();
+        @include radius(50%);
+        margin-bottom: 30px;
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+
+        &>svg {
+            @include icons(100px);
+            color: $green;
+        }
+    }
+
+    h3,
+    p {
+        @include inwidth(left, 100%);
+        text-align: center;
+        color: $white;
+    }
+
+    h3 {
+        @include font(32px, $med);
+        margin-bottom: 6px;
+    }
+
+    p {
+        @include font(13px, $med);
+        margin-bottom: 50px;
+    }
+}
+  }
+}

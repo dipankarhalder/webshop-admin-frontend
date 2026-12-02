@@ -1,10 +1,11 @@
-import moment from "moment";
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import HeaderVCurrency from "@/currency/headerVCurrency";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
+import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { get_all_virtual_currencies } from "@/actions/currency";
 import {
@@ -12,7 +13,9 @@ import {
 	soft_delete_currency_item,
 	delete_currency_item,
 } from "@/actions/crud";
-import type { CrudField, CurrencyRecord } from "@/types";
+import { extractPaginationMeta } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { CrudField, CurrencyRecord, NextPageWithLayout } from "@/types";
 
 const CURRENCY_EDIT_FIELDS: CrudField[] = [
 	{ name: "currency_name", label: "Currency Name" },
@@ -29,14 +32,24 @@ const CURRENCY_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function ManageCurrency() {
+const ManageCurrency: NextPageWithLayout = () => {
+	const { gameId, isResolving } = useActiveGame();
+	const queryKey = useMemo(() => ["currencies", gameId || ""], [gameId]);
+	const invalidateKeys = useMemo(() => [["currency-packages", gameId || ""]], [gameId]);
+
 	const crud = useCrudModule<CurrencyRecord>({
-		queryKey: ["currencies"],
-		invalidateKeys: [["currency-packages"]],
-		fetchItems: async () => {
-			const res = await get_all_virtual_currencies();
+		queryKey,
+		invalidateKeys,
+		enabled: !isResolving,
+		fetchPage: async ({ page, limit }) => {
+			if (!gameId) return { items: [] };
+			const res = await get_all_virtual_currencies({ game_xsolla_id: gameId, page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load currencies");
-			return res.data?.data?.items || [];
+			const items: CurrencyRecord[] = res.data?.data?.items || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
 		editItem: (values, record) =>
 			edit_virtual_currency({ currency_sku: record.currency_sku, ...values }),
@@ -60,8 +73,7 @@ export default function ManageCurrency() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				id: "status",
@@ -88,7 +100,6 @@ export default function ManageCurrency() {
 
 	return (
 		<CrudManagePage<CurrencyRecord>
-			layoutTitle="Manage Currency"
 			headingTitle="Manage Currency"
 			breadcrumb="... / Currencies / Manage Currency"
 			viewModalTitle="Currency Details"
@@ -98,7 +109,14 @@ export default function ManageCurrency() {
 			editFields={CURRENCY_EDIT_FIELDS}
 			columns={columns}
 			crud={crud}
-			customHeader={<HeaderVCurrency listCurrency={crud.items.length} />}
+			customHeader={<HeaderVCurrency listCurrency={crud.totalCount} />}
 		/>
 	);
-}
+};
+
+ManageCurrency.getLayout = getAdminLayout({
+	title: "Manage Currency",
+	description: "Manage Currency",
+});
+
+export default ManageCurrency;

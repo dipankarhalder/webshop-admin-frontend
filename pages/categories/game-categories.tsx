@@ -1,9 +1,10 @@
-import moment from "moment";
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
+import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { ensureGameId } from "@/config/coreFunc";
 import { get_all_attribute_items, add_attribute_item } from "@/actions/attribute";
@@ -12,7 +13,9 @@ import {
 	soft_delete_attribute_item,
 	delete_attribute_item,
 } from "@/actions/crud";
-import type { AttributeRecord, CrudField } from "@/types";
+import { extractPaginationMeta } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { AttributeRecord, CrudField, NextPageWithLayout } from "@/types";
 
 const ATTR_CREATE_FIELDS: CrudField[] = [
 	{ name: "external_id", label: "External ID", required: true, placeholder: "e.g. weapon_type" },
@@ -33,19 +36,29 @@ const ATTR_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function GameCategories() {
+const GameCategories: NextPageWithLayout = () => {
+	const { gameId, isResolving } = useActiveGame();
+	const queryKey = useMemo(() => ["attributes", "game", gameId || ""], [gameId]);
+	const invalidateKeys = useMemo(() => [["attributes"]], []);
+
 	const crud = useCrudModule<AttributeRecord>({
-		queryKey: ["attributes", "game"],
-		invalidateKeys: [["attributes"]],
-		fetchItems: async () => {
-			const res = await get_all_attribute_items();
+		queryKey,
+		invalidateKeys,
+		enabled: !isResolving,
+		fetchPage: async ({ page, limit }) => {
+			if (!gameId) return { items: [] };
+			const res = await get_all_attribute_items({ game_xsolla_id: gameId, page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load categories");
-			return res.data?.data || [];
+			const items: AttributeRecord[] = res.data?.data || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
 		createItem: async (values) => {
-			const gameId = await ensureGameId();
-			if (!gameId) throw new Error("No game found. Please create or select a game first.");
-			return add_attribute_item({ game_xsolla_id: gameId, ...values });
+			const targetGameId = gameId || (await ensureGameId());
+			if (!targetGameId) throw new Error("No game found. Please create or select a game first.");
+			return add_attribute_item({ game_xsolla_id: targetGameId, ...values });
 		},
 		editItem: (values, record) =>
 			edit_attribute_item({ external_id: record.external_id, ...values }),
@@ -69,8 +82,7 @@ export default function GameCategories() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				id: "status",
@@ -103,7 +115,6 @@ export default function GameCategories() {
 
 	return (
 		<CrudManagePage<AttributeRecord>
-			layoutTitle="Game Categories"
 			headingTitle="Game Categories"
 			breadcrumb="... / Categories / Game Categories"
 			createButtonLabel="Create Category"
@@ -118,4 +129,11 @@ export default function GameCategories() {
 			crud={crud}
 		/>
 	);
-}
+};
+
+GameCategories.getLayout = getAdminLayout({
+	title: "Game Categories",
+	description: "Game Categories",
+});
+
+export default GameCategories;

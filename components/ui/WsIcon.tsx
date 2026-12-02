@@ -1,12 +1,4 @@
-import type { ComponentType, SVGProps } from "react";
-
-export type WsIconSvgProps = SVGProps<SVGSVGElement>;
-export type WsIconComponent = ComponentType<WsIconSvgProps>;
-
-export interface WsIconProps extends WsIconSvgProps {
-	icon: WsIconComponent;
-	size?: number | string;
-}
+import type { WsIconProps } from "@/types";
 
 export function WsIcon({
 	icon: Icon,

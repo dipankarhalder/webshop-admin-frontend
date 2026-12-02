@@ -1,13 +1,7 @@
-import type { InputHTMLAttributes } from "react";
-import { WsIcon } from "@/ui";
-import { Eye, EyeOff } from "@/ui/wsIcons";
 import { usePasswordVisibility } from "@/hooks/usePasswordVisibility";
-
-export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
-	label?: string;
-	errorMessage?: string;
-	hasError?: boolean;
-}
+import { WsIcon } from "./WsIcon";
+import { Eye, EyeOff } from "./wsIcons";
+import type { PasswordInputProps } from "@/types";
 
 export function PasswordInput({
 	label,
@@ -19,15 +13,15 @@ export function PasswordInput({
 	const { visible, inputType, toggle } = usePasswordVisibility(false);
 
 	return (
-		<div className="fieldItem">
+		<div className={`fieldItem ${label ? "" : "fieldItemNoLabel"}`.trim()}>
 			{label && <em>{label}</em>}
 			<input
 				type={inputType}
-				className={`${hasError ? "errorField" : ""} ${className}`.trim()}
+				className={`${hasError ? "errorField" : ""} hasPasswordToggle ${className}`.trim()}
 				{...inputProps}
 			/>
 			<span onClick={toggle}>
-				{visible ? <WsIcon icon={EyeOff} /> : <WsIcon icon={Eye} />}
+				<WsIcon icon={visible ? EyeOff : Eye} />
 			</span>
 			{hasError && errorMessage && <p className="errorMsg">{errorMessage}</p>}
 		</div>

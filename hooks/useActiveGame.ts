@@ -1,30 +1,32 @@
-import { useCallback, useEffect, useState } from "react";
-import { ensureGameId, getGameId } from "@/config/coreFunc";
+import { useCallback, useContext, useEffect } from "react";
+import { ensureGameId } from "@/config/coreFunc";
+import { AuthAdminContext } from "@/admin/authAdminContext";
 import type { UseActiveGameResult } from "@/types";
 
 export function useActiveGame(): UseActiveGameResult {
-	const [gameId, setGameId] = useState<string | null>(null);
-	const [gameLabel, setGameLabel] = useState("");
-	const [isResolving, setIsResolving] = useState(true);
+	const { activeGame, isGameResolved, selectActiveGame } = useContext(AuthAdminContext);
 
 	const refreshGameId = useCallback(async () => {
-		setIsResolving(true);
 		const resolved = await ensureGameId();
-		const stored = getGameId();
-		setGameId(resolved);
-		setGameLabel(stored?.label || resolved || "");
-		setIsResolving(false);
+		if (resolved && (!activeGame || activeGame.value !== resolved)) {
+			selectActiveGame({
+				value: resolved,
+				label: resolved,
+			});
+		}
 		return resolved;
-	}, []);
+	}, [activeGame, selectActiveGame]);
 
 	useEffect(() => {
-		refreshGameId();
-	}, [refreshGameId]);
+		if (isGameResolved && !activeGame) {
+			void refreshGameId();
+		}
+	}, [activeGame, isGameResolved, refreshGameId]);
 
 	return {
-		gameId,
-		gameLabel,
-		isResolving,
+		gameId: activeGame?.value ?? null,
+		gameLabel: activeGame?.label ?? "",
+		isResolving: !isGameResolved,
 		refreshGameId,
 	};
 }

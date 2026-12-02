@@ -1,14 +1,19 @@
 import { useState, useContext } from "react";
-import { useRouter } from "next/router";
 import AdminPopup from "@/shared/adminPopup";
 import { AuthAdminContext } from "@/admin/authAdminContext";
 import { add_game_item } from "@/actions/game";
 import { DropdownSelect } from "@/ui";
+import type { DropdownOption } from "@/types";
 
-export default function MainGameId({ setShowGameItem, closeGamePopup }) {
-	const router = useRouter();
-	const { loadGames, dropDownGames, getDropGames } = useContext(AuthAdminContext);
-	const [selValue, setSelValue] = useState(null);
+export default function MainGameId({ closeGamePopup }: { closeGamePopup: () => void }) {
+	const {
+		loadGames,
+		dropDownGames,
+		getDropGames,
+		activeGame,
+		selectActiveGame,
+	} = useContext(AuthAdminContext);
+	const [selValue, setSelValue] = useState<DropdownOption | null>(activeGame);
 	const [showCreateForm, setShowCreateForm] = useState(false);
 
 	const [gameId, setGameId] = useState("");
@@ -20,17 +25,18 @@ export default function MainGameId({ setShowGameItem, closeGamePopup }) {
 	const hasGames = Array.isArray(dropDownGames) && dropDownGames.length > 0;
 	const isCreateMode = loadGames && (!hasGames || showCreateForm);
 
-	const onHandleGameSelect = (item) => setSelValue(item);
+	const onHandleGameSelect = (item: DropdownOption) => setSelValue(item);
 
 	const saveGameIdInLocalStorage = () => {
 		if (!selValue) return;
-		setShowGameItem(selValue);
-		localStorage.setItem("gameId", JSON.stringify(selValue));
+		selectActiveGame({
+			value: String(selValue.value),
+			label: String(selValue.label || selValue.value),
+		});
 		closeGamePopup();
-		router.reload();
 	};
 
-	const handleCreateGame = async (e) => {
+	const handleCreateGame = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setFormError("");
 
@@ -52,11 +58,9 @@ export default function MainGameId({ setShowGameItem, closeGamePopup }) {
 				value: gameId.trim(),
 				label: gameName.trim(),
 			};
-			setShowGameItem(createdOption);
-			localStorage.setItem("gameId", JSON.stringify(createdOption));
+			selectActiveGame(createdOption);
 			getDropGames();
 			closeGamePopup();
-			router.reload();
 		} else {
 			setFormError(res?.data?.message || "Failed to create game. Please try again.");
 		}

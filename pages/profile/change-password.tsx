@@ -1,13 +1,15 @@
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
-import { useContext } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { yupResolver } from "@hookform/resolvers/yup";
-import AdminLayout from "@/layout/adminLayout";
+import { getAdminLayout } from "@/layout/adminLayout";
 import { Toast } from "@/shared/toast";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
-import { WsIcon, PasswordInput } from "@/ui";
+import { useToast } from "@/hooks/useToast";
+import { change_password } from "@/actions/profile";
+import { WsIcon, PasswordInput, PageHeading } from "@/ui";
 import { Refresh } from "@/ui/wsIcons";
-import { ProfileAdminContext } from "@/admin/profileAdminContext";
+import type { NextPageWithLayout } from "@/types";
 
 const schema = yup.object().shape({
 	password: yup
@@ -25,15 +27,9 @@ const schema = yup.object().shape({
 		),
 });
 
-export default function ChangePassword() {
+const ChangePassword: NextPageWithLayout = () => {
 	useAuthGuard();
-	const {
-		isUpdatePassword,
-		setNewPassword,
-		toastMessage,
-		toastOpen,
-		closeToast,
-	} = useContext(ProfileAdminContext);
+	const { toastMessage, isToastMessage, toastOpen, openToast, closeToast } = useToast();
 
 	const {
 		reset,
@@ -44,26 +40,46 @@ export default function ChangePassword() {
 		resolver: yupResolver(schema),
 	});
 
-	const onSubmit = (data) => {
-		const payload = {
+	const mutation = useMutation({
+		mutationFn: async (payload: { password: string; confirm_password: string }) => {
+			const res = await change_password(payload);
+			if (!res || res.status >= 400) {
+				throw new Error(
+					res?.data?.message || "Oops, Something went wrong. Please try again."
+				);
+			}
+			return res;
+		},
+		onSuccess: () => {
+			reset();
+			openToast();
+			isToastMessage("Password has been changed succesfully.");
+		},
+		onError: (err) => {
+			openToast();
+			isToastMessage(
+				err instanceof Error
+					? err.message
+					: "Oops, Something went wrong. Please try again."
+			);
+		},
+	});
+
+	const onSubmit = (data: { password: string; confirm_password: string }) => {
+		mutation.mutate({
 			password: data.password,
 			confirm_password: data.confirm_password,
-		};
-		setNewPassword(payload);
+		});
 	};
 
 	return (
-		<AdminLayout
-			layoutProps={{
-				title: "Change Password",
-				description: "Change Password",
-			}}
-		>
+		<>
 			<div className="appFormCoverMain">
-				<div className="formPageHeading">
-					<h2>Change User Password</h2>
-					<div className="appBradecum">... / Change Password</div>
-				</div>
+				<PageHeading
+					variant="form"
+					title="Change User Password"
+					breadcrumb="... / Change Password"
+				/>
 				<div className="appFormSectionCover">
 					<form onSubmit={handleSubmit(onSubmit)}>
 						<PasswordInput
@@ -85,16 +101,12 @@ export default function ChangePassword() {
 							)}
 							errorMessage={String(errors.confirm_password?.message || "")}
 						/>
-						{isUpdatePassword ? (
+						{mutation.isPending ? (
 							<div className="pleaseWaitBtnChange">
 								<WsIcon icon={Refresh} /> Please wait...
 							</div>
 						) : (
-							<button
-								type="submit"
-								onClick={reset}
-								className="authBtn"
-							>
+							<button type="submit" className="authBtn">
 								Change Password
 							</button>
 						)}
@@ -105,9 +117,16 @@ export default function ChangePassword() {
 				<Toast
 					toastMessage={toastMessage}
 					closeToast={closeToast}
-					typeMessage="success"
+					typeMessage={mutation.isError ? "error" : "success"}
 				/>
 			)}
-		</AdminLayout>
+		</>
 	);
-}
+};
+
+ChangePassword.getLayout = getAdminLayout({
+	title: "Change Password",
+	description: "Change Password",
+});
+
+export default ChangePassword;

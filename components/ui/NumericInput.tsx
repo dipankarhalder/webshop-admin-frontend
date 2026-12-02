@@ -1,15 +1,5 @@
 import type { ChangeEvent } from "react";
-
-export interface NumericInputProps {
-	label?: string;
-	name?: string;
-	value: string | number;
-	placeholder?: string;
-	allowDecimal?: boolean;
-	required?: boolean;
-	className?: string;
-	onChangeValue: (value: string) => void;
-}
+import type { NumericInputProps } from "@/types";
 
 export function NumericInput({
 	label,

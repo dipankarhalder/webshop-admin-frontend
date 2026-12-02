@@ -1,15 +1,16 @@
-import moment from "moment";
-import { useContext, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
+import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
+import { useToast } from "@/hooks/useToast";
 import HeadingGcategory from "@/globalCategory/headingGcategory";
 import ListMoreCategory from "@/globalCategory/listMoreCategory";
 import AddGcategory from "@/globalCategory/addGcategory";
 import AddGcatValue from "@/globalCategory/addGcatValue";
-import { GlobalCategoryContext } from "@/admin/globalcatAdminContext";
 import { Toast } from "@/shared/toast";
 import { get_all_attribute_items } from "@/actions/attribute";
 import {
@@ -17,7 +18,9 @@ import {
 	soft_delete_attribute_item,
 	delete_attribute_item,
 } from "@/actions/crud";
-import type { AttributeRecord, CrudField } from "@/types";
+import { extractPaginationMeta } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { AttributeRecord, CrudField, NextPageWithLayout } from "@/types";
 
 const ATTR_EDIT_FIELDS: CrudField[] = [
 	{ name: "attribute_name", label: "Attribute / Category Name" },
@@ -33,25 +36,36 @@ const ATTR_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function GlobalCategories() {
-	const {
-		openGcatValue,
-		openAddCategory,
-		toastMessage,
-		toastOpen,
-		closeToast,
-	} = useContext(GlobalCategoryContext);
+const GlobalCategories: NextPageWithLayout = () => {
+	const { toastMessage, isToastMessage, toastOpen, openToast, closeToast } = useToast();
+	const [openAddCategory, setOpenAddCategory] = useState(false);
+	const [openGcatValue, setOpenGcatValue] = useState(false);
+
+	const showSuccessToast = (message: string) => {
+		openToast();
+		isToastMessage(message);
+	};
+
+	const { gameId, isResolving } = useActiveGame();
+	const queryKey = useMemo(() => ["attributes", "global", gameId || ""], [gameId]);
+	const invalidateKeys = useMemo(() => [["attributes"]], []);
 
 	const [moreList, setMoreList] = useState<AttributeRecord | null>(null);
 	const [openMoreListPop, setOpenMoreListPop] = useState(false);
 
 	const crud = useCrudModule<AttributeRecord>({
-		queryKey: ["attributes", "global"],
-		invalidateKeys: [["attributes"]],
-		fetchItems: async () => {
-			const res = await get_all_attribute_items();
+		queryKey,
+		invalidateKeys,
+		enabled: !isResolving,
+		fetchPage: async ({ page, limit }) => {
+			if (!gameId) return { items: [] };
+			const res = await get_all_attribute_items({ game_xsolla_id: gameId, page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load categories");
-			return res.data?.data || [];
+			const items: AttributeRecord[] = res.data?.data || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
 		editItem: (values, record) =>
 			edit_attribute_item({ external_id: record.external_id, ...values }),
@@ -75,8 +89,7 @@ export default function GlobalCategories() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				id: "status",
@@ -109,7 +122,6 @@ export default function GlobalCategories() {
 
 	return (
 		<CrudManagePage<AttributeRecord>
-			layoutTitle="Global Categories"
 			headingTitle="List of Global Categories"
 			breadcrumb="... / Categories / Global Categories"
 			viewModalTitle="Category Details"
@@ -119,7 +131,13 @@ export default function GlobalCategories() {
 			editFields={ATTR_EDIT_FIELDS}
 			columns={columns}
 			crud={crud}
-			customHeader={<HeadingGcategory listCount={crud.items.length} />}
+			customHeader={
+				<HeadingGcategory
+					listCount={crud.totalCount}
+					onOpenAddCategory={() => setOpenAddCategory(true)}
+					onOpenAddCatValue={() => setOpenGcatValue(true)}
+				/>
+			}
 			extraContent={
 				<>
 					{openMoreListPop && (
@@ -131,8 +149,18 @@ export default function GlobalCategories() {
 							}}
 						/>
 					)}
-					{openAddCategory && <AddGcategory />}
-					{openGcatValue && <AddGcatValue />}
+					{openAddCategory && (
+						<AddGcategory
+							onClose={() => setOpenAddCategory(false)}
+							onSuccess={showSuccessToast}
+						/>
+					)}
+					{openGcatValue && (
+						<AddGcatValue
+							onClose={() => setOpenGcatValue(false)}
+							onSuccess={showSuccessToast}
+						/>
+					)}
 					{toastOpen && (
 						<Toast toastMessage={toastMessage} closeToast={closeToast} typeMessage="success" />
 					)}
@@ -140,4 +168,11 @@ export default function GlobalCategories() {
 			}
 		/>
 	);
-}
+};
+
+GlobalCategories.getLayout = getAdminLayout({
+	title: "Global Categories",
+	description: "Global Categories",
+});
+
+export default GlobalCategories;

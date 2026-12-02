@@ -1,13 +1,15 @@
-import moment from "moment";
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { get_all_users_list, update_user_item } from "@/actions/user";
 import { soft_delete_user_item, delete_user_item } from "@/actions/crud";
-import type { CrudField, UserRecord } from "@/types";
+import { extractPaginationMeta } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { CrudField, NextPageWithLayout, UserRecord } from "@/types";
 
 const USER_EDIT_FIELDS: CrudField[] = [
 	{ name: "username", label: "Username", required: true },
@@ -32,14 +34,21 @@ const USER_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function ManageUntaggedUsers() {
+const ManageUntaggedUsers: NextPageWithLayout = () => {
+	const queryKey = useMemo(() => ["users", "untagged"], []);
+	const invalidateKeys = useMemo(() => [["users"]], []);
+
 	const crud = useCrudModule<UserRecord>({
-		queryKey: ["users", "untagged"],
-		invalidateKeys: [["users"]],
-		fetchItems: async () => {
-			const res = await get_all_users_list({ is_tagged: false });
+		queryKey,
+		invalidateKeys,
+		fetchPage: async ({ page, limit }) => {
+			const res = await get_all_users_list({ is_tagged: false, page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load untagged users");
-			return res.data?.data || [];
+			const items: UserRecord[] = res.data?.data || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
 		editItem: (values, record) => update_user_item({ email: record.email, ...values }),
 		softDeleteItem: (record) => soft_delete_user_item(record.email),
@@ -57,8 +66,7 @@ export default function ManageUntaggedUsers() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				accessorKey: "is_tagged",
@@ -93,7 +101,6 @@ export default function ManageUntaggedUsers() {
 
 	return (
 		<CrudManagePage<UserRecord>
-			layoutTitle="Manage Untagged Users"
 			headingTitle="Manage Untagged Users"
 			breadcrumb="... / Users / Untagged Users"
 			viewModalTitle="User Details"
@@ -105,4 +112,11 @@ export default function ManageUntaggedUsers() {
 			crud={crud}
 		/>
 	);
-}
+};
+
+ManageUntaggedUsers.getLayout = getAdminLayout({
+	title: "Manage Untagged Users",
+	description: "Manage Untagged Users",
+});
+
+export default ManageUntaggedUsers;

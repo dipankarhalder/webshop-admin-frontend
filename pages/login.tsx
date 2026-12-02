@@ -1,14 +1,17 @@
 import * as yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
+import Router from "next/router";
 import { useForm } from "react-hook-form";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Refresh } from "@/ui/wsIcons";
-import { ADMIN } from "@/config/coreRoute";
-import { Toast } from '@/shared/toast';
+import { ADMIN, ADMINREGISTER } from "@/config/coreRoute";
+import { auth_bootstrap_status } from "@/actions/auth";
+import { Toast } from "@/shared/toast";
 import { AuthAdminContext } from "@/admin/authAdminContext";
 import { WsIcon, PasswordInput } from "@/ui";
+import AdminLoading from "@/shared/adminLoading";
 import mainLogo from "@/images/logo.png";
 import AuthLayout from "@/layout/authLayout";
 
@@ -26,6 +29,22 @@ const schema = yup.object().shape({
 
 export default function Login() {
     const { isLogin, handle_signin, toastMessage, toastOpen, closeToast } = useContext(AuthAdminContext);
+    const [checkingBootstrap, setCheckingBootstrap] = useState(true);
+
+    useEffect(() => {
+        let cancelled = false;
+        auth_bootstrap_status().then((res) => {
+            if (cancelled) return;
+            if (res?.status === 200 && res?.data?.data?.hasAdmin === false) {
+                Router.replace(ADMINREGISTER);
+                return;
+            }
+            setCheckingBootstrap(false);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     const {
         reset,
@@ -43,6 +62,10 @@ export default function Login() {
         };
         handle_signin(payload);
     };
+
+    if (checkingBootstrap) {
+        return <AdminLoading />;
+    }
 
     return (
         <AuthLayout
@@ -95,7 +118,7 @@ export default function Login() {
                                     <WsIcon icon={Refresh} /> Please wait...
                                 </div>
                             ) : (
-                                <button type="submit" onClick={reset} className="authBtn">
+                                <button type="submit" onClick={() => reset()} className="authBtn">
                                     Sign In
                                 </button>
                             )}

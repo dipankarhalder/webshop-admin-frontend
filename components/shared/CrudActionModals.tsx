@@ -4,18 +4,15 @@ import { Eye, Pencil, Ban, Trash } from "@/ui/wsIcons";
 import AdminPopup from "@/shared/adminPopup";
 import { WsIcon, Button, FormInput, FormSelect } from "@/ui";
 import type {
-	ApiActionResponse,
-	CrudField,
+	ConfirmActionModalProps,
+	CreateRecordModalProps,
 	CrudFieldValue,
 	CrudFormValues,
+	EditRecordModalProps,
+	RecordFormModalProps,
+	RowActionButtonsProps,
+	ViewDetailsModalProps,
 } from "@/types";
-
-interface RowActionButtonsProps {
-	onView?: () => void;
-	onEdit?: () => void;
-	onSoftDelete?: () => void;
-	onDelete?: () => void;
-}
 
 export function RowActionButtons({
 	onView,
@@ -69,12 +66,6 @@ export function RowActionButtons({
 	);
 }
 
-interface ViewDetailsModalProps<TRecord extends object> {
-	title?: string;
-	record: TRecord | null;
-	onClose: () => void;
-}
-
 export function ViewDetailsModal<TRecord extends object>({
 	title,
 	record,
@@ -105,15 +96,6 @@ export function ViewDetailsModal<TRecord extends object>({
 			</div>
 		</AdminPopup>
 	);
-}
-
-interface RecordFormModalProps {
-	title: string;
-	initialData: CrudFormValues;
-	fields: CrudField[];
-	submitLabel: string;
-	onSubmit: (values: CrudFormValues) => Promise<ApiActionResponse<CrudFormValues> | void>;
-	onClose: () => void;
 }
 
 function RecordFormModal({
@@ -208,14 +190,6 @@ function RecordFormModal({
 	);
 }
 
-interface EditRecordModalProps<TRecord extends object> {
-	title?: string;
-	record: TRecord | null;
-	fields: CrudField[];
-	onSave: (values: CrudFormValues, record: TRecord) => Promise<void>;
-	onClose: () => void;
-}
-
 export function EditRecordModal<TRecord extends object>({
 	title,
 	record,
@@ -245,14 +219,6 @@ export function EditRecordModal<TRecord extends object>({
 	);
 }
 
-interface CreateRecordModalProps {
-	title?: string;
-	open: boolean;
-	fields: CrudField[];
-	onCreate: (values: CrudFormValues) => Promise<void>;
-	onClose: () => void;
-}
-
 export function CreateRecordModal({
 	title,
 	open,
@@ -275,16 +241,6 @@ export function CreateRecordModal({
 			onClose={onClose}
 		/>
 	);
-}
-
-interface ConfirmActionModalProps {
-	open: boolean;
-	title?: string;
-	message?: string;
-	confirmLabel?: string;
-	danger?: boolean;
-	onConfirm?: () => Promise<ApiActionResponse<CrudFormValues> | void>;
-	onClose: () => void;
 }
 
 export function ConfirmActionModal({

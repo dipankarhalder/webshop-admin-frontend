@@ -1,4 +1,4 @@
-import type { WsIconSvgProps } from "./WsIcon";
+import type { WsIconSvgProps } from "@/types";
 
 const outlineProps = (props: WsIconSvgProps): WsIconSvgProps => ({
 	viewBox: "0 0 24 24",

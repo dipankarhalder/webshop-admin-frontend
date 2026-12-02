@@ -1,33 +1,41 @@
-import Link from "next/link";
-import { useState, useContext } from "react";
+import { useState } from "react";
+import { PageHeading } from "@/ui";
 import { useToggle } from "@/hooks/useToggle";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { useActiveGame } from "@/hooks/useActiveGame";
+import { useCreateFormSubmission } from "@/hooks/useCreateFormSubmission";
 import { replaceString } from "@/config/coreFunc";
-import { ItemsAdminContext } from "@/admin/itemAdminContext";
+import { add_virtual_item } from "@/actions/items";
 import { Toast } from "@/shared/toast";
 import { LISTITEMS } from "@/config/coreRoute";
-import AdminLayout from "@/layout/adminLayout";
+import { getAdminLayout } from "@/layout/adminLayout";
 import FormSharedPrice from "@/shared/formSharedPrice";
 import FormStoreStatus from "@/shared/formStoreStatus";
 import FormSharedAttribute from "@/shared/formSharedAttribute";
 import AddItemPop from "@/shared/addItemPop";
 import AddConfirmPop from "@/shared/addConfirmPop";
+import type { NextPageWithLayout } from "@/types";
 
-export default function AddItems() {
-	let logGameId;
-	if (typeof window !== "undefined") {
-		logGameId = JSON.parse(localStorage.getItem("gameId"));
-	}
+const AddItems: NextPageWithLayout = () => {
+	useAuthGuard();
+	const { gameId } = useActiveGame();
 
 	const {
 		toastMessage,
 		toastOpen,
-		addVirtualItemData,
-		successPopup,
 		closeToast,
-		loadBtn,
 		warningMsg,
 		toggleWarningMsg,
-	} = useContext(ItemsAdminContext);
+		successPopup,
+		loadBtn,
+		submitPayload,
+	} = useCreateFormSubmission({
+		mutationFn: add_virtual_item,
+		invalidateKeys: [["items"]],
+		redirectTo: LISTITEMS,
+		fallbackError: "Failed to add item.",
+	});
+
 	const [isAvalStore, setIsAvalStore] = useToggle();
 	const [initValue, setInitValue] = useState({
 		virtual_item_sku: "",
@@ -35,8 +43,8 @@ export default function AddItems() {
 		virtual_item_desc: "",
 		virtual_item_long_desc: "",
 	});
-	const [attrItems, setAttrItems] = useState();
-	const [attrValues, setAttrValues] = useState();
+	const [attrItems, setAttrItems] = useState([]);
+	const [attrValues, setAttrValues] = useState([]);
 	const [priceSts, setPriceSts] = useState(false);
 	const [realCurrencyItems, setRealCurrencyItems] = useState([]);
 	const [virtualCurrencyItems, setVirtualCurrencyItems] = useState([]);
@@ -61,40 +69,21 @@ export default function AddItems() {
 		event.preventDefault();
 		setBtnValid(false);
 		const payload = {
-			game_xsolla_id: logGameId.value,
+			game_xsolla_id: gameId,
 			virtual_item_sku: initValue.virtual_item_sku,
 			virtual_item_name: initValue.virtual_item_name,
 			virtual_item_desc: initValue.virtual_item_desc,
 			virtual_item_long_desc: initValue.virtual_item_long_desc,
 			virtual_item_status: true,
-			is_show_in_store: true,
-			is_free: false,
+			is_show_in_store: isAvalStore,
+			is_free: priceSts,
 			image_url: "",
-			prices: [
-				{
-					amount: 10,
-					currency: "USD",
-					is_enabled: true,
-					is_default: true,
-				},
-			],
-			vc_prices: [],
-			attributes: [
-				{
-					external_id: "gsg_test_1",
-					name: { "en-US": "GSG Test By Priyam" },
-					values: [
-						{
-							external_id: "priyam_test_1",
-							value: { "en-US": "10" },
-						},
-						{
-							external_id: "priyam_test_2",
-							value: { "en-US": "20" },
-						},
-					],
-				},
-			],
+			prices: realCurrencyItems,
+			vc_prices: virtualCurrencyItems,
+			attributes: attrItems.map((attr) => ({
+				...attr,
+				values: attrValues,
+			})),
 		};
 
 		toggleWarningMsg();
@@ -104,28 +93,20 @@ export default function AddItems() {
 	};
 
 	const finalApiCalls = () => {
-		addVirtualItemData(saveFinalPayload);
+		submitPayload(saveFinalPayload);
 		setBtnValid(false);
 	};
 
 	return (
-		<AdminLayout
-			layoutProps={{
-				title: "Add Items",
-				description: "Add Items",
-			}}
-		>
+		<>
 			<div className="appItemsFormCoverMain">
 				<div className="formItemsCoverPage">
-					<div className="pageItemsHeading">
-						<div className="pageHeadingbrdcm">
-							<h2>Add Items</h2>
-							<div className="appBradecum">... / Items / Add Items</div>
-						</div>
-						<Link className="headerLinkApp" href={LISTITEMS}>
-							Back to list
-						</Link>
-					</div>
+					<PageHeading
+						variant="items"
+						title="Add Items"
+						breadcrumb="... / Items / Add Items"
+						backHref={LISTITEMS}
+					/>
 					<div className="pageItemsFormBody">
 						<form onSubmit={handleSubmit}>
 							<div className="formRowDivider">
@@ -175,7 +156,7 @@ export default function AddItems() {
 									</div>
 								</div>
 							</div>
-							{/* <FormSharedPrice
+							<FormSharedPrice
 								setPriceSTatus={setPriceSTatus}
 								getRealCurrency={getRealCurrency}
 								getVirtualCurrency={getVirtualCurrency}
@@ -187,7 +168,7 @@ export default function AddItems() {
 							<FormSharedAttribute
 								getAttrItems={getAttrItems}
 								getAttrValues={getAttrValues}
-							/> */}
+							/>
 							<div className="appFormBtn">
 								<button className="add-btnDetails" type="submit">
 									Add Item
@@ -197,7 +178,7 @@ export default function AddItems() {
 					</div>
 				</div>
 			</div>
-			{/* {warningMsg && (
+			{warningMsg && (
 				<AddConfirmPop
 					confirmApiCall={finalApiCalls}
 					loadBtn={loadBtn}
@@ -209,7 +190,14 @@ export default function AddItems() {
 			{successPopup && <AddItemPop />}
 			{toastOpen && (
 				<Toast toastMessage={toastMessage} closeToast={closeToast} typeMessage="error" />
-			)} */}
-		</AdminLayout>
+			)}
+		</>
 	);
-}
+};
+
+AddItems.getLayout = getAdminLayout({
+	title: "Add Items",
+	description: "Add Items",
+});
+
+export default AddItems;

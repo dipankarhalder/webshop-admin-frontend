@@ -1,22 +1,36 @@
-import { WsIcon } from "@/ui";
-import { InboxIn } from "@/ui/wsIcons";
+import { useState } from "react";
+import { WsIcon } from "./WsIcon";
+import { InboxIn } from "./wsIcons";
 import { downloadCsv } from "../../utils/exportData";
-
-export interface CsvExportButtonProps<TRecord extends object> {
-	data: TRecord[];
-	filename: string;
-	label?: string;
-}
+import type { CsvExportButtonProps } from "@/types";
 
 export function CsvExportButton<TRecord extends object>({
 	data,
 	filename,
 	label = "Download CSV",
+	fetchData,
 }: CsvExportButtonProps<TRecord>) {
+	const [exporting, setExporting] = useState(false);
+
+	const handleExport = async () => {
+		if (exporting) return;
+		if (!fetchData) {
+			downloadCsv(data, filename);
+			return;
+		}
+		setExporting(true);
+		try {
+			const fullRows = await fetchData();
+			downloadCsv(fullRows.length > 0 ? fullRows : data, filename);
+		} finally {
+			setExporting(false);
+		}
+	};
+
 	return (
-		<div className="appDownloadBtn" onClick={() => downloadCsv(data, filename)}>
+		<div className="appDownloadBtn" onClick={() => void handleExport()}>
 			<WsIcon icon={InboxIn} />
-			<p>{label}</p>
+			<p>{exporting ? "Exporting..." : label}</p>
 		</div>
 	);
 }
