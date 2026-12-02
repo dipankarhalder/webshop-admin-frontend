@@ -4,7 +4,8 @@ import {
     authSignup,
     authRefresh,
     authSignout,
-    authCheckAdminValid
+    authCheckAdminValid,
+    authBootstrapStatus
 } from "../endPoints";
 
 // sign in
@@ -18,10 +19,10 @@ export async function auth_signin(payload) {
 }
 
 // sign up (bootstrap or with setup secret / admin token)
-export async function auth_signup(payload, setupSecret) {
+export async function auth_signup(payload, setupSecret?: string) {
     try {
         const headers = setupSecret ? { "x-admin-setup-secret": setupSecret } : {};
-        const res = await axiosloginst.post(authSignup, payload, { headers });
+        const res = await axiosmaininst.post(authSignup, payload, { headers });
         return res;
     } catch (error) {
         return error.response;
@@ -52,6 +53,16 @@ export async function auth_check_admin_valid() {
 export async function auth_signout() {
     try {
         const res = await axiosmaininst.post(authSignout);
+        return res;
+    } catch (error) {
+        return error.response;
+    }
+}
+
+// check whether at least one admin user exists
+export async function auth_bootstrap_status() {
+    try {
+        const res = await axiosloginst.get(authBootstrapStatus);
         return res;
     } catch (error) {
         return error.response;

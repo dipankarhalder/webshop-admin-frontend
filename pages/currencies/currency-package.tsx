@@ -1,9 +1,10 @@
-import moment from "moment";
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
+import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { ensureGameId } from "@/config/coreFunc";
 import { get_all_virtual_currencies, add_virtual_currency } from "@/actions/currency";
@@ -12,7 +13,9 @@ import {
 	soft_delete_currency_item,
 	delete_currency_item,
 } from "@/actions/crud";
-import type { CrudField, CurrencyRecord } from "@/types";
+import { extractPaginationMeta } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { CrudField, CurrencyRecord, NextPageWithLayout } from "@/types";
 
 const PKG_CREATE_FIELDS: CrudField[] = [
 	{ name: "currency_sku", label: "Package SKU", required: true, placeholder: "e.g. pkg_gems_100" },
@@ -57,19 +60,29 @@ const PKG_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function CurrencyPackage() {
+const CurrencyPackage: NextPageWithLayout = () => {
+	const { gameId, isResolving } = useActiveGame();
+	const queryKey = useMemo(() => ["currency-packages", gameId || ""], [gameId]);
+	const invalidateKeys = useMemo(() => [["currencies", gameId || ""]], [gameId]);
+
 	const crud = useCrudModule<CurrencyRecord>({
-		queryKey: ["currency-packages"],
-		invalidateKeys: [["currencies"]],
-		fetchItems: async () => {
-			const res = await get_all_virtual_currencies();
+		queryKey,
+		invalidateKeys,
+		enabled: !isResolving,
+		fetchPage: async ({ page, limit }) => {
+			if (!gameId) return { items: [] };
+			const res = await get_all_virtual_currencies({ game_xsolla_id: gameId, page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load currency packages");
-			return res.data?.data?.items || [];
+			const items: CurrencyRecord[] = res.data?.data?.items || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
 		createItem: async (values) => {
-			const gameId = await ensureGameId();
-			if (!gameId) throw new Error("No game found. Please create or select a game first.");
-			return add_virtual_currency({ game_xsolla_id: gameId, ...values });
+			const targetGameId = gameId || (await ensureGameId());
+			if (!targetGameId) throw new Error("No game found. Please create or select a game first.");
+			return add_virtual_currency({ game_xsolla_id: targetGameId, ...values });
 		},
 		editItem: (values, record) =>
 			edit_virtual_currency({ currency_sku: record.currency_sku, ...values }),
@@ -93,8 +106,7 @@ export default function CurrencyPackage() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				id: "status",
@@ -121,7 +133,6 @@ export default function CurrencyPackage() {
 
 	return (
 		<CrudManagePage<CurrencyRecord>
-			layoutTitle="Currency Package"
 			headingTitle="Currency Packages"
 			breadcrumb="... / Currencies / Currency Package"
 			createButtonLabel="Create Package"
@@ -136,4 +147,11 @@ export default function CurrencyPackage() {
 			crud={crud}
 		/>
 	);
-}
+};
+
+CurrencyPackage.getLayout = getAdminLayout({
+	title: "Currency Package",
+	description: "Currency Package",
+});
+
+export default CurrencyPackage;

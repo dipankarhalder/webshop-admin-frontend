@@ -1,31 +1,41 @@
-import { useState, useContext } from "react";
+import { useState } from "react";
+import { PageHeading } from "@/ui";
 import { useToggle } from "@/hooks/useToggle";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { useActiveGame } from "@/hooks/useActiveGame";
+import { useCreateFormSubmission } from "@/hooks/useCreateFormSubmission";
 import { replaceString } from "@/config/coreFunc";
+import { LISTBUNDLES } from "@/config/coreRoute";
+import { add_bundle_item } from "@/actions/bundle";
 import { Toast } from "@/shared/toast";
-import { BundleAdminContext } from "@/admin/bundleAdminContext";
-import AdminLayout from "@/layout/adminLayout";
+import { getAdminLayout } from "@/layout/adminLayout";
 import FormSharedAttribute from "@/shared/formSharedAttribute";
 import FormSharedPrice from "@/shared/formSharedPrice";
 import FormStoreStatus from "@/shared/formStoreStatus";
+import FormBundleContent from "@/shared/formBundleContent";
 import AddConfirmPop from "@/shared/addConfirmPop";
 import AddItemPop from "@/shared/addItemPop";
+import type { BundleContentPayloadItem, NextPageWithLayout } from "@/types";
 
-export default function AddBundle() {
-	let logGameId;
-	if (typeof window !== "undefined") {
-		logGameId = JSON.parse(localStorage.getItem("gameId"));
-	}
+const AddBundle: NextPageWithLayout = () => {
+	useAuthGuard();
+	const { gameId } = useActiveGame();
 
 	const {
 		toastMessage,
 		toastOpen,
-		addBundleData,
-		successPopup,
 		closeToast,
-		loadBtn,
 		warningMsg,
 		toggleWarningMsg,
-	} = useContext(BundleAdminContext);
+		successPopup,
+		loadBtn,
+		submitPayload,
+	} = useCreateFormSubmission({
+		mutationFn: add_bundle_item,
+		invalidateKeys: [["bundles"]],
+		redirectTo: LISTBUNDLES,
+		fallbackError: "Failed to add bundle.",
+	});
 
 	const [isAvalStore, setIsAvalStore] = useToggle();
 	const [initValue, setInitValue] = useState({
@@ -37,8 +47,9 @@ export default function AddBundle() {
 	const [realCurrencyItems, setRealCurrencyItems] = useState([]);
 	const [virtualCurrencyItems, setVirtualCurrencyItems] = useState([]);
 	const [priceSts, setPriceSts] = useState(false);
-	const [attrItems, setAttrItems] = useState();
-	const [attrValues, setAttrValues] = useState();
+	const [bundleContentItems, setBundleContentItems] = useState<BundleContentPayloadItem[]>([]);
+	const [attrItems, setAttrItems] = useState([]);
+	const [attrValues, setAttrValues] = useState([]);
 	const [saveFinalPayload, setSaveFinalPayload] = useState(null);
 	const [btnValid, setBtnValid] = useState(false);
 
@@ -60,60 +71,23 @@ export default function AddBundle() {
 		event.preventDefault();
 		setBtnValid(false);
 		const payload = {
-			game_xsolla_id: logGameId.value,
+			game_xsolla_id: gameId,
 			bundle_sku: initValue.bundle_sku,
 			bundle_name: initValue.bundle_name,
 			bundle_desc: initValue.bundle_desc,
 			bundle_long_desc: initValue.bundle_long_desc,
 			is_enabled: true,
-			is_show_in_store: true,
-			is_free: true,
+			is_show_in_store: isAvalStore,
+			is_free: priceSts,
 			image_url: "",
-			prices: [
-				{
-					amount: 10,
-					currency: "USD",
-					is_enabled: true,
-					is_default: true,
-				},
-				{
-					amount: 8,
-					currency: "GBP",
-					is_enabled: true,
-					is_default: false,
-				},
-			],
-			vc_prices: [
-				{
-					amount: 10,
-					is_default: true,
-					sku: "coins",
-					is_enabled: true,
-				},
-			],
+			prices: realCurrencyItems,
+			vc_prices: virtualCurrencyItems,
 			product_type_id: 1,
-			content: [
-				{
-					sku: "item_priyam_1",
-					quantity: 1,
-				},
-			],
-			attributes: [
-				{
-					external_id: "gsg_test_1",
-					name: { "en-US": "GSG Test By Priyam" },
-					values: [
-						{
-							external_id: "priyam_test_1",
-							value: { "en-US": "10" },
-						},
-						{
-							external_id: "priyam_test_2",
-							value: { "en-US": "20" },
-						},
-					],
-				},
-			],
+			content: bundleContentItems,
+			attributes: (attrItems || []).map((attr) => ({
+				...attr,
+				values: attrValues,
+			})),
 		};
 
 		toggleWarningMsg();
@@ -123,23 +97,19 @@ export default function AddBundle() {
 	};
 
 	const finalApiCalls = () => {
-		addBundleData(saveFinalPayload);
+		submitPayload(saveFinalPayload);
 		setBtnValid(false);
 	};
 
 	return (
-		<AdminLayout
-			layoutProps={{
-				title: "Add Bundle",
-				description: "Add Bundle",
-			}}
-		>
+		<>
 			<div className="appItemsFormCoverMain">
 				<div className="formItemsCoverPage">
-					<div className="pageItemsHeading">
-						<h2>Add Bundle</h2>
-						<div className="appBradecum">... / Bundles / Add Bundle</div>
-					</div>
+					<PageHeading
+						variant="items"
+						title="Add Bundle"
+						breadcrumb="... / Bundles / Add Bundle"
+					/>
 					<div className="pageItemsFormBody">
 						<form onSubmit={handleSubmit}>
 							<div className="formRowDivider">
@@ -198,6 +168,7 @@ export default function AddBundle() {
 								setIsAvalStore={setIsAvalStore}
 								isAvalStore={isAvalStore}
 							/>
+							<FormBundleContent onChangeContent={setBundleContentItems} />
 							<FormSharedAttribute
 								getAttrItems={getAttrItems}
 								getAttrValues={getAttrValues}
@@ -224,6 +195,13 @@ export default function AddBundle() {
 			{toastOpen && (
 				<Toast toastMessage={toastMessage} closeToast={closeToast} typeMessage="error" />
 			)}
-		</AdminLayout>
+		</>
 	);
-}
+};
+
+AddBundle.getLayout = getAdminLayout({
+	title: "Add Bundle",
+	description: "Add Bundle",
+});
+
+export default AddBundle;

@@ -1,16 +1,19 @@
-import moment from "moment";
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
+import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { ensureGameId } from "@/config/coreFunc";
 import { get_all_transactions, update_transaction_status } from "@/actions/transaction";
 import { soft_delete_transaction_item, delete_transaction_item } from "@/actions/crud";
+import { extractPaginationMeta } from "@/actions/pagination";
 import { axiosmaininst } from "../../services/coreConfig";
 import { createOrder } from "../../services/endPoints";
-import type { CrudField, TransactionRecord } from "@/types";
+import { formatDateTime } from "../../utils/formatDate";
+import type { CrudField, NextPageWithLayout, TransactionRecord } from "@/types";
 
 const TXN_CREATE_FIELDS: CrudField[] = [
 	{ name: "user_id", label: "User ID / Email", required: true, placeholder: "player@webshop.com" },
@@ -34,19 +37,26 @@ const TXN_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function ManageTransactions() {
+const ManageTransactions: NextPageWithLayout = () => {
+	const { gameId } = useActiveGame();
+	const queryKey = useMemo(() => ["transactions", gameId || ""], [gameId]);
+
 	const crud = useCrudModule<TransactionRecord>({
-		queryKey: ["transactions"],
-		fetchItems: async () => {
-			const res = await get_all_transactions();
+		queryKey,
+		fetchPage: async ({ page, limit }) => {
+			const res = await get_all_transactions({ page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load transactions");
-			return res.data?.data || [];
+			const items: TransactionRecord[] = res.data?.data || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
 		createItem: async (values) => {
-			const gameId = await ensureGameId();
-			if (!gameId) throw new Error("No game found. Please create or select a game first.");
+			const targetGameId = gameId || (await ensureGameId());
+			if (!targetGameId) throw new Error("No game found. Please create or select a game first.");
 			return axiosmaininst.post(createOrder, {
-				game_xsolla_id: gameId,
+				game_xsolla_id: targetGameId,
 				...values,
 				amount: Number(values.amount || 0),
 			});
@@ -73,8 +83,7 @@ export default function ManageTransactions() {
 			{
 				accessorKey: "createdAt",
 				header: "Date",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD HH:mm") : "-",
+				cell: ({ row }) => formatDateTime(row.original.createdAt),
 			},
 			{
 				id: "status",
@@ -103,7 +112,6 @@ export default function ManageTransactions() {
 
 	return (
 		<CrudManagePage<TransactionRecord>
-			layoutTitle="Manage Transactions"
 			headingTitle="Manage Transactions"
 			breadcrumb="... / Transactions / Manage Transactions"
 			createButtonLabel="Create Order"
@@ -118,4 +126,11 @@ export default function ManageTransactions() {
 			crud={crud}
 		/>
 	);
-}
+};
+
+ManageTransactions.getLayout = getAdminLayout({
+	title: "Manage Transactions",
+	description: "Manage Transactions",
+});
+
+export default ManageTransactions;

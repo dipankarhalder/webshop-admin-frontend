@@ -1,31 +1,38 @@
-import { useState, useContext } from "react";
+import { useState } from "react";
 import { Toast } from "@/shared/toast";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { useActiveGame } from "@/hooks/useActiveGame";
+import { useCreateFormSubmission } from "@/hooks/useCreateFormSubmission";
 import { replaceString } from "@/config/coreFunc";
-import { CurrencyAdminContext } from "@/admin/currencyAdminContext";
+import { add_virtual_currency } from "@/actions/currency";
 import { CURRENCIES } from "@/config/coreRoute";
-import Link from "next/link";
+import { PageHeading } from "@/ui";
 import FormSharedAttribute from "@/shared/formSharedAttribute";
-import AdminLayout from "@/layout/adminLayout";
+import { getAdminLayout } from "@/layout/adminLayout";
 import FormNprice from "@/shared/formNprice";
 import AddItemPop from "@/shared/addItemPop";
 import AddConfirmPop from "@/shared/addConfirmPop";
+import type { NextPageWithLayout } from "@/types";
 
-export default function AddVirtualCurrency() {
-	let logGameId;
-	if (typeof window !== "undefined") {
-		logGameId = JSON.parse(localStorage.getItem("gameId"));
-	}
+const AddVirtualCurrency: NextPageWithLayout = () => {
+	useAuthGuard();
+	const { gameId } = useActiveGame();
 
 	const {
 		toastMessage,
 		toastOpen,
-		addVirtualCurrencyData,
-		successPopup,
 		closeToast,
-		loadBtn,
 		warningMsg,
 		toggleWarningMsg,
-	} = useContext(CurrencyAdminContext);
+		successPopup,
+		loadBtn,
+		submitPayload,
+	} = useCreateFormSubmission({
+		mutationFn: add_virtual_currency,
+		invalidateKeys: [["currencies"], ["currency-packages"]],
+		redirectTo: CURRENCIES,
+		fallbackError: "Failed to add virtual currency.",
+	});
 
 	const [initValue, setInitValue] = useState({
 		currency_sku: "",
@@ -33,10 +40,10 @@ export default function AddVirtualCurrency() {
 		description: "",
 		long_description: "",
 	});
-	const [realCurrencyItems, setRealCurrencyItems] = useState("");
+	const [realCurrencyItems, setRealCurrencyItems] = useState([]);
 	const [priceSts, setPriceSts] = useState(false);
-	const [attrItems, setAttrItems] = useState();
-	const [attrValues, setAttrValues] = useState();
+	const [attrItems, setAttrItems] = useState([]);
+	const [attrValues, setAttrValues] = useState([]);
 	const [saveFinalPayload, setSaveFinalPayload] = useState(null);
 	const [btnValid, setBtnValid] = useState(false);
 
@@ -57,45 +64,20 @@ export default function AddVirtualCurrency() {
 		event.preventDefault();
 		setBtnValid(false);
 		const payload = {
-			game_xsolla_id: logGameId.value,
+			game_xsolla_id: gameId,
 			currency_sku: initValue.currency_sku,
 			currency_name: initValue.currency_name,
 			is_enabled: true,
-			is_free: false,
+			is_free: priceSts,
 			order: 1,
 			description: initValue.description,
 			long_description: initValue.long_description,
 			image_url: "",
-			price: [
-				{
-					amount: 10,
-					currency: "USD",
-					is_enabled: true,
-					is_default: true,
-				},
-				{
-					amount: 8,
-					currency: "GBP",
-					is_enabled: true,
-					is_default: false,
-				},
-			],
-			attributes: [
-				{
-					external_id: "gsg_test_1",
-					name: { "en-US": "GSG Test By Priyam" },
-					values: [
-						{
-							external_id: "priyam_test_1",
-							value: { "en-US": "10" },
-						},
-						{
-							external_id: "priyam_test_2",
-							value: { "en-US": "20" },
-						},
-					],
-				},
-			],
+			price: realCurrencyItems,
+			attributes: (attrItems || []).map((attr) => ({
+				...attr,
+				values: attrValues,
+			})),
 		};
 
 		toggleWarningMsg();
@@ -105,28 +87,20 @@ export default function AddVirtualCurrency() {
 	};
 
 	const finalApiCalls = () => {
-		addVirtualCurrencyData(saveFinalPayload);
+		submitPayload(saveFinalPayload);
 		setBtnValid(false);
 	};
 
 	return (
-		<AdminLayout
-			layoutProps={{
-				title: "Add Currency",
-				description: "Add Currency",
-			}}
-		>
+		<>
 			<div className="appItemsFormCoverMain">
 				<div className="formItemsCoverPage">
-					<div className="pageItemsHeading">
-						<div className="pageHeadingbrdcm">
-							<h2>Add Currency</h2>
-							<div className="appBradecum">... / Currencies / Add Currency</div>
-						</div>
-						<Link className="headerLinkApp" href={CURRENCIES}>
-							Back to list
-						</Link>
-					</div>
+					<PageHeading
+						variant="items"
+						title="Add Currency"
+						breadcrumb="... / Currencies / Add Currency"
+						backHref={CURRENCIES}
+					/>
 					<div className="pageItemsFormBody">
 						<form onSubmit={handleSubmit}>
 							<div className="formRowDivider">
@@ -206,6 +180,13 @@ export default function AddVirtualCurrency() {
 			{toastOpen && (
 				<Toast toastMessage={toastMessage} closeToast={closeToast} typeMessage="error" />
 			)}
-		</AdminLayout>
+		</>
 	);
-}
+};
+
+AddVirtualCurrency.getLayout = getAdminLayout({
+	title: "Add Currency",
+	description: "Add Currency",
+});
+
+export default AddVirtualCurrency;

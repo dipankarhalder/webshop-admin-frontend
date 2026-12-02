@@ -1,14 +1,17 @@
-import moment from "moment";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import HeaderItems from "@/items/headerItems";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
+import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { get_all_items_data, update_virtual_item } from "@/actions/items";
 import { soft_delete_virtual_item, delete_virtual_item } from "@/actions/crud";
-import type { CrudField, ItemRecord } from "@/types";
+import { extractPaginationMeta, fetchAllPaginated } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { CrudField, ItemRecord, NextPageWithLayout } from "@/types";
 
 const ITEM_EDIT_FIELDS: CrudField[] = [
 	{ name: "virtual_item_name", label: "Item Name" },
@@ -35,19 +38,38 @@ const ITEM_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function ManageItems() {
-	const crud = useCrudModule<ItemRecord>({
-		queryKey: ["items"],
-		fetchItems: async () => {
-			const res = await get_all_items_data();
+const ManageItems: NextPageWithLayout = () => {
+	const { gameId, isResolving } = useActiveGame();
+	const queryKey = useMemo(() => ["items", gameId || ""], [gameId]);
+
+	const fetchPage = useCallback(
+		async ({ page, limit }: { page: number; limit: number }) => {
+			if (!gameId) return { items: [] };
+			const res = await get_all_items_data({ game_xsolla_id: gameId, page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load items");
-			return res.data?.data?.items || [];
+			const items: ItemRecord[] = res.data?.data?.items || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
+		[gameId]
+	);
+
+	const crud = useCrudModule<ItemRecord>({
+		queryKey,
+		enabled: !isResolving,
+		fetchPage,
 		editItem: (values, record) =>
 			update_virtual_item({ virtual_item_sku: record.virtual_item_sku, ...values }),
 		softDeleteItem: (record) => soft_delete_virtual_item(record.virtual_item_sku),
 		deleteItem: (record) => delete_virtual_item(record.virtual_item_sku),
 	});
+
+	const fetchExportData = useCallback(
+		() => fetchAllPaginated((page, limit) => fetchPage({ page, limit })),
+		[fetchPage]
+	);
 
 	const columns = useMemo<ColumnDef<ItemRecord>[]>(
 		() => [
@@ -65,8 +87,7 @@ export default function ManageItems() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				id: "status",
@@ -93,7 +114,6 @@ export default function ManageItems() {
 
 	return (
 		<CrudManagePage<ItemRecord>
-			layoutTitle="Manage Items"
 			headingTitle="Manage List of Items"
 			breadcrumb="... / Items / Manage Items"
 			viewModalTitle="Item Details"
@@ -103,7 +123,20 @@ export default function ManageItems() {
 			editFields={ITEM_EDIT_FIELDS}
 			columns={columns}
 			crud={crud}
-			customHeader={<HeaderItems listItems={crud.items.length} csvlistdownload={crud.items} />}
+			customHeader={
+				<HeaderItems
+					listItems={crud.totalCount}
+					csvlistdownload={crud.items}
+					fetchExportData={fetchExportData}
+				/>
+			}
 		/>
 	);
-}
+};
+
+ManageItems.getLayout = getAdminLayout({
+	title: "Manage Items",
+	description: "Manage Items",
+});
+
+export default ManageItems;

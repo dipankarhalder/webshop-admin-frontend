@@ -19,6 +19,7 @@ export const authSignup = `${authBaseUrl}/api/v1/auth/signup`;
 export const authRefresh = `${authBaseUrl}/api/v1/auth/refresh`;
 export const authSignout = `${authBaseUrl}/api/v1/auth/signout`;
 export const authCheckAdminValid = `${authBaseUrl}/api/v1/auth/check`;
+export const authBootstrapStatus = `${authBaseUrl}/api/v1/auth/bootstrap-status`;
 
 // ws-admin-settings
 export const changeUserPassword = `${settingsBaseUrl}/api/v1/settings/change-password`;

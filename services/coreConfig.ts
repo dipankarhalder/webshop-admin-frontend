@@ -1,15 +1,12 @@
 import axios from "axios";
-import type { AxiosError, AxiosRequestConfig } from "axios";
+import type { AxiosError } from "axios";
 import { authRefresh, baseUrl } from "./endPoints";
 import {
 	clearAccessToken,
 	getAccessToken,
 	setAccessToken,
 } from "./tokenStore";
-
-interface RetryableRequestConfig extends AxiosRequestConfig {
-	_retry?: boolean;
-}
+import type { RetryableRequestConfig } from "../types";
 
 export const axiosloginst = axios.create({
 	baseURL: baseUrl,

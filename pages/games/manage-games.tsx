@@ -1,4 +1,3 @@
-import moment from "moment";
 import Link from "next/link";
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -6,11 +5,14 @@ import { Photograph } from "@/ui/wsIcons";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { WsIcon, StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { get_all_game_items, add_game_item } from "@/actions/game";
 import { edit_game_item, soft_delete_game_item, delete_game_item } from "@/actions/crud";
+import { extractPaginationMeta } from "@/actions/pagination";
 import { UPDATEIMG } from "@/config/coreRoute";
-import type { CrudField, GameRecord } from "@/types";
+import { formatDate } from "../../utils/formatDate";
+import type { CrudField, GameRecord, NextPageWithLayout } from "@/types";
 
 const GAME_CREATE_FIELDS: CrudField[] = [
 	{ name: "game_xsolla_id", label: "Game ID", required: true, placeholder: "e.g. 1001" },
@@ -43,13 +45,21 @@ const GAME_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function ManageGames() {
+const ManageGames: NextPageWithLayout = () => {
+	const queryKey = useMemo(() => ["games"], []);
+	const invalidateKeys = useMemo(() => [["games", "dropdown"]], []);
+
 	const crud = useCrudModule<GameRecord>({
-		queryKey: ["games"],
-		fetchItems: async () => {
-			const res = await get_all_game_items();
+		queryKey,
+		invalidateKeys,
+		fetchPage: async ({ page, limit }) => {
+			const res = await get_all_game_items({ page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load games");
-			return res.data?.data || [];
+			const items: GameRecord[] = res.data?.data || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
 		createItem: (values) => add_game_item(values),
 		editItem: (values, record) =>
@@ -69,14 +79,12 @@ export default function ManageGames() {
 			{
 				accessorKey: "createdAt",
 				header: "Create Date",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				accessorKey: "updatedAt",
 				header: "Update Date",
-				cell: ({ row }) =>
-					row.original.updatedAt ? moment(row.original.updatedAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.updatedAt),
 			},
 			{
 				id: "status",
@@ -112,7 +120,6 @@ export default function ManageGames() {
 
 	return (
 		<CrudManagePage<GameRecord>
-			layoutTitle="Manage Games"
 			headingTitle="Manage List of Games"
 			breadcrumb="... / Games / Manage Games"
 			createButtonLabel="Create Game"
@@ -127,4 +134,11 @@ export default function ManageGames() {
 			crud={crud}
 		/>
 	);
-}
+};
+
+ManageGames.getLayout = getAdminLayout({
+	title: "Manage Games",
+	description: "Manage Games",
+});
+
+export default ManageGames;

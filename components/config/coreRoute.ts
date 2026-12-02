@@ -1,6 +1,7 @@
 /* usage: admin routes */
 export const ADMIN = "/";
 export const ADMINLOGIN = "/login";
+export const ADMINREGISTER = "/register";
 export const DASHBOARD = "/dashboard";
 
 export const GAMES = "/games/manage-games";

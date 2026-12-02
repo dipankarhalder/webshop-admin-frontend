@@ -1,21 +1,8 @@
 import { useRef, useState } from "react";
-import { WsIcon } from "@/ui";
-import { ChevronDown, ChevronUp } from "@/ui/wsIcons";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
-
-export interface DropdownOption {
-	value: string;
-	label: string;
-}
-
-export interface DropdownSelectProps {
-	data: Array<string | DropdownOption>;
-	value?: string;
-	initItem?: string;
-	emptyLabel?: string;
-	className?: string;
-	onSelect?: (option: DropdownOption) => void;
-}
+import { WsIcon } from "./WsIcon";
+import { ChevronDown, ChevronUp } from "./wsIcons";
+import type { DropdownOption, DropdownSelectProps } from "@/types";
 
 function normalizeOptions(data: Array<string | DropdownOption>): DropdownOption[] {
 	return data.map((item) =>
@@ -61,7 +48,7 @@ export function DropdownSelect({
 					<p>{selectedOption ? selectedOption.label : initItem}</p>
 				</div>
 				<span onClick={() => setOpenDrop((prev) => !prev)}>
-					{openDrop ? <WsIcon icon={ChevronUp} /> : <WsIcon icon={ChevronDown} />}
+					<WsIcon icon={openDrop ? ChevronUp : ChevronDown} />
 				</span>
 			</div>
 			{openDrop && (

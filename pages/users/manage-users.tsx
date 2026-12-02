@@ -1,13 +1,15 @@
-import moment from "moment";
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
 import { StatusBadge } from "@/ui";
+import { getAdminLayout } from "@/layout/adminLayout";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { get_all_users_list, add_user_item, update_user_item } from "@/actions/user";
 import { soft_delete_user_item, delete_user_item } from "@/actions/crud";
-import type { CrudField, UserRecord } from "@/types";
+import { extractPaginationMeta } from "@/actions/pagination";
+import { formatDate } from "../../utils/formatDate";
+import type { CrudField, NextPageWithLayout, UserRecord } from "@/types";
 
 const USER_CREATE_FIELDS: CrudField[] = [
 	{ name: "email", label: "Email", type: "email", required: true, placeholder: "player@webshop.com" },
@@ -48,14 +50,21 @@ const USER_EDIT_FIELDS: CrudField[] = [
 	},
 ];
 
-export default function ManageUsers() {
+const ManageUsers: NextPageWithLayout = () => {
+	const queryKey = useMemo(() => ["users", "tagged"], []);
+	const invalidateKeys = useMemo(() => [["users"]], []);
+
 	const crud = useCrudModule<UserRecord>({
-		queryKey: ["users", "tagged"],
-		invalidateKeys: [["users"]],
-		fetchItems: async () => {
-			const res = await get_all_users_list({ is_tagged: true });
+		queryKey,
+		invalidateKeys,
+		fetchPage: async ({ page, limit }) => {
+			const res = await get_all_users_list({ is_tagged: true, page, limit });
 			if (res?.status !== 200) throw new Error(res?.data?.message || "Failed to load users");
-			return res.data?.data || [];
+			const items: UserRecord[] = res.data?.data || [];
+			return {
+				items,
+				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
+			};
 		},
 		createItem: (values) => add_user_item(values),
 		editItem: (values, record) => update_user_item({ email: record.email, ...values }),
@@ -74,8 +83,7 @@ export default function ManageUsers() {
 			{
 				accessorKey: "createdAt",
 				header: "Created",
-				cell: ({ row }) =>
-					row.original.createdAt ? moment(row.original.createdAt).format("YYYY-MM-DD") : "-",
+				cell: ({ row }) => formatDate(row.original.createdAt),
 			},
 			{
 				accessorKey: "is_tagged",
@@ -110,7 +118,6 @@ export default function ManageUsers() {
 
 	return (
 		<CrudManagePage<UserRecord>
-			layoutTitle="Manage Users"
 			headingTitle="Manage List of Users"
 			breadcrumb="... / Users / Manage Users"
 			createButtonLabel="Create User"
@@ -125,4 +132,11 @@ export default function ManageUsers() {
 			crud={crud}
 		/>
 	);
-}
+};
+
+ManageUsers.getLayout = getAdminLayout({
+	title: "Manage Users",
+	description: "Manage Users",
+});
+
+export default ManageUsers;
