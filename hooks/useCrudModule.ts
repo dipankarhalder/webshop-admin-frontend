@@ -16,6 +16,7 @@ export function useCrudModule<TRecord>({
 	initialPageSize = 10,
 	fetchItems,
 	fetchPage,
+	fetchDetails,
 	createItem,
 	editItem,
 	softDeleteItem,
@@ -25,11 +26,34 @@ export function useCrudModule<TRecord>({
 	const [pageIndex, setPageIndex] = useState(0);
 	const [pageSize, setPageSize] = useState(initialPageSize);
 	const [createOpen, setCreateOpen] = useState(false);
-	const [viewRecord, setViewRecord] = useState<TRecord | null>(null);
+	const [viewRecord, setViewRecordState] = useState<TRecord | null>(null);
+	const [viewLoading, setViewLoading] = useState(false);
 	const [editRecord, setEditRecord] = useState<TRecord | null>(null);
 	const [confirmAction, setConfirmAction] = useState<ConfirmActionState | null>(null);
 
 	useAuthGuard();
+
+	const setViewRecord = useCallback(
+		(record: TRecord | null) => {
+			setViewRecordState(record);
+			if (!record || !fetchDetails) {
+				setViewLoading(false);
+				return;
+			}
+			setViewLoading(true);
+			void fetchDetails(record)
+				.then((detailed) => {
+					if (detailed) {
+						setViewRecordState(detailed);
+					}
+				})
+				.catch(() => undefined)
+				.finally(() => {
+					setViewLoading(false);
+				});
+		},
+		[fetchDetails]
+	);
 
 	const invalidateAll = useCallback(() => {
 		void queryClient.invalidateQueries({ queryKey });
@@ -198,6 +222,7 @@ export function useCrudModule<TRecord>({
 			createOpen,
 			setCreateOpen,
 			viewRecord,
+			viewLoading,
 			setViewRecord,
 			editRecord,
 			setEditRecord,
@@ -225,7 +250,9 @@ export function useCrudModule<TRecord>({
 			requestDelete,
 			requestSoftDelete,
 			serverPagination,
+			setViewRecord,
 			totalCount,
+			viewLoading,
 			viewRecord,
 		]
 	);

@@ -7,7 +7,11 @@ import { getAdminLayout } from "@/layout/adminLayout";
 import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { ensureGameId } from "@/config/coreFunc";
-import { get_all_attribute_items, add_attribute_item } from "@/actions/attribute";
+import {
+	add_attribute_item,
+	get_all_attribute_items,
+	get_single_attribute,
+} from "@/actions/attribute";
 import {
 	edit_attribute_item,
 	soft_delete_attribute_item,
@@ -54,6 +58,13 @@ const GameCategories: NextPageWithLayout = () => {
 				items,
 				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
 			};
+		},
+		fetchDetails: async (record) => {
+			const res = await get_single_attribute({
+				game_xsolla_id: record.game_xsolla_id || gameId,
+				attribute_external_id: record.external_id,
+			});
+			return res?.status === 200 ? res.data?.data || null : null;
 		},
 		createItem: async (values) => {
 			const targetGameId = gameId || (await ensureGameId());

@@ -1,13 +1,21 @@
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Photograph } from "@/ui/wsIcons";
+import { Photograph, Plus, Refresh } from "@/ui/wsIcons";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
-import { WsIcon, StatusBadge } from "@/ui";
+import { Toast } from "@/shared/toast";
+import { Button, PageHeading, WsIcon, StatusBadge } from "@/ui";
 import { getAdminLayout } from "@/layout/adminLayout";
 import { useCrudModule } from "@/hooks/useCrudModule";
-import { get_all_game_items, add_game_item } from "@/actions/game";
+import { useToast } from "@/hooks/useToast";
+import {
+	add_game_item,
+	get_all_game_items,
+	get_game_by_id,
+	sync_game_items,
+} from "@/actions/game";
 import { edit_game_item, soft_delete_game_item, delete_game_item } from "@/actions/crud";
 import { extractPaginationMeta } from "@/actions/pagination";
 import { UPDATEIMG } from "@/config/coreRoute";
@@ -46,6 +54,9 @@ const GAME_EDIT_FIELDS: CrudField[] = [
 ];
 
 const ManageGames: NextPageWithLayout = () => {
+	const queryClient = useQueryClient();
+	const { toastMessage, isToastMessage, toastOpen, openToast, closeToast } = useToast();
+	const [toastType, setToastType] = useState<"success" | "error">("success");
 	const queryKey = useMemo(() => ["games"], []);
 	const invalidateKeys = useMemo(() => [["games", "dropdown"]], []);
 
@@ -61,11 +72,38 @@ const ManageGames: NextPageWithLayout = () => {
 				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
 			};
 		},
+		fetchDetails: async (record) => {
+			const res = await get_game_by_id(record.game_xsolla_id);
+			if (res?.status !== 200) return null;
+			const list = res.data?.data;
+			return (Array.isArray(list) ? list[0] : list) || null;
+		},
 		createItem: (values) => add_game_item(values),
 		editItem: (values, record) =>
 			edit_game_item({ game_xsolla_id: record.game_xsolla_id, ...values }),
 		softDeleteItem: (record) => soft_delete_game_item(record.game_xsolla_id),
 		deleteItem: (record) => delete_game_item(record.game_xsolla_id),
+	});
+
+	const syncMutation = useMutation({
+		mutationFn: async () => {
+			const res = await sync_game_items();
+			if (!res || res.status >= 400) {
+				throw new Error(res?.data?.message || "Failed to sync games.");
+			}
+			return res;
+		},
+		onSuccess: (res) => {
+			void queryClient.invalidateQueries({ queryKey: ["games"] });
+			setToastType("success");
+			openToast();
+			isToastMessage(res?.data?.message || "Games synced successfully.");
+		},
+		onError: (err) => {
+			setToastType("error");
+			openToast();
+			isToastMessage(err instanceof Error ? err.message : "Failed to sync games.");
+		},
 	});
 
 	const columns = useMemo<ColumnDef<GameRecord>[]>(
@@ -132,6 +170,38 @@ const ManageGames: NextPageWithLayout = () => {
 			editFields={GAME_EDIT_FIELDS}
 			columns={columns}
 			crud={crud}
+			customHeader={
+				<PageHeading
+					title="Manage List of Games"
+					count={crud.totalCount}
+					showCount={!crud.isLoading}
+					breadcrumb="... / Games / Manage Games"
+					actions={
+						<>
+							<Button
+								variant="secondary"
+								disabled={syncMutation.isPending}
+								onClick={() => syncMutation.mutate()}
+							>
+								<WsIcon icon={Refresh} />{" "}
+								{syncMutation.isPending ? "Syncing..." : "Sync Games"}
+							</Button>
+							<Button variant="create" onClick={() => crud.setCreateOpen(true)}>
+								<WsIcon icon={Plus} /> Create Game
+							</Button>
+						</>
+					}
+				/>
+			}
+			extraContent={
+				toastOpen ? (
+					<Toast
+						toastMessage={toastMessage}
+						closeToast={closeToast}
+						typeMessage={toastType}
+					/>
+				) : undefined
+			}
 		/>
 	);
 };

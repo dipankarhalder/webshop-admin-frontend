@@ -6,7 +6,7 @@ import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCreateFormSubmission } from "@/hooks/useCreateFormSubmission";
 import { replaceString } from "@/config/coreFunc";
 import { LISTBUNDLES } from "@/config/coreRoute";
-import { add_bundle_item } from "@/actions/bundle";
+import { add_bundle_item, delete_bundle_image, upload_bundle_image } from "@/actions/bundle";
 import { Toast } from "@/shared/toast";
 import { getAdminLayout } from "@/layout/adminLayout";
 import FormSharedAttribute from "@/shared/formSharedAttribute";
@@ -15,6 +15,7 @@ import FormStoreStatus from "@/shared/formStoreStatus";
 import FormBundleContent from "@/shared/formBundleContent";
 import AddConfirmPop from "@/shared/addConfirmPop";
 import AddItemPop from "@/shared/addItemPop";
+import MediaImageUploadField from "@/shared/MediaImageUploadField";
 import type { BundleContentPayloadItem, NextPageWithLayout } from "@/types";
 
 const AddBundle: NextPageWithLayout = () => {
@@ -50,6 +51,7 @@ const AddBundle: NextPageWithLayout = () => {
 	const [bundleContentItems, setBundleContentItems] = useState<BundleContentPayloadItem[]>([]);
 	const [attrItems, setAttrItems] = useState([]);
 	const [attrValues, setAttrValues] = useState([]);
+	const [imageUrl, setImageUrl] = useState("");
 	const [saveFinalPayload, setSaveFinalPayload] = useState(null);
 	const [btnValid, setBtnValid] = useState(false);
 
@@ -79,7 +81,7 @@ const AddBundle: NextPageWithLayout = () => {
 			is_enabled: true,
 			is_show_in_store: isAvalStore,
 			is_free: priceSts,
-			image_url: "",
+			image_url: imageUrl,
 			prices: realCurrencyItems,
 			vc_prices: virtualCurrencyItems,
 			product_type_id: 1,
@@ -118,10 +120,14 @@ const AddBundle: NextPageWithLayout = () => {
 								</div>
 								<div className="formBody">
 									<div className="sectionFormItems">
-										<label>
-											<span>Upload Image</span>
-											<input type="file" />
-										</label>
+										<MediaImageUploadField
+											label="Upload Image"
+											fieldName="bundle_image"
+											value={imageUrl}
+											onChange={setImageUrl}
+											uploadImage={upload_bundle_image}
+											deleteImage={delete_bundle_image}
+										/>
 										<label>
 											<span>Bundle SKU</span>
 											<input

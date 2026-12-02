@@ -7,7 +7,11 @@ import { getAdminLayout } from "@/layout/adminLayout";
 import { useActiveGame } from "@/hooks/useActiveGame";
 import { useCrudModule } from "@/hooks/useCrudModule";
 import { ensureGameId } from "@/config/coreFunc";
-import { get_all_virtual_currencies, add_virtual_currency } from "@/actions/currency";
+import {
+	add_virtual_currency,
+	get_all_virtual_currencies,
+	get_virtual_currency,
+} from "@/actions/currency";
 import {
 	edit_virtual_currency,
 	soft_delete_currency_item,
@@ -78,6 +82,13 @@ const CurrencyPackage: NextPageWithLayout = () => {
 				items,
 				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
 			};
+		},
+		fetchDetails: async (record) => {
+			const res = await get_virtual_currency({
+				game_xsolla_id: record.game_xsolla_id || gameId,
+				currency_sku: record.currency_sku,
+			});
+			return res?.status === 200 ? res.data?.data || null : null;
 		},
 		createItem: async (values) => {
 			const targetGameId = gameId || (await ensureGameId());

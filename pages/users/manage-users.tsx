@@ -1,11 +1,18 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Plus } from "@/ui/wsIcons";
 import CrudManagePage from "@/shared/CrudManagePage";
 import { RowActionButtons } from "@/shared/CrudActionModals";
-import { StatusBadge } from "@/ui";
+import PlayerAuthModal from "@/users/PlayerAuthModal";
+import { Button, PageHeading, StatusBadge, WsIcon } from "@/ui";
 import { getAdminLayout } from "@/layout/adminLayout";
 import { useCrudModule } from "@/hooks/useCrudModule";
-import { get_all_users_list, add_user_item, update_user_item } from "@/actions/user";
+import {
+	add_user_item,
+	get_all_users_list,
+	get_user_details,
+	update_user_item,
+} from "@/actions/user";
 import { soft_delete_user_item, delete_user_item } from "@/actions/crud";
 import { extractPaginationMeta } from "@/actions/pagination";
 import { formatDate } from "../../utils/formatDate";
@@ -51,6 +58,7 @@ const USER_EDIT_FIELDS: CrudField[] = [
 ];
 
 const ManageUsers: NextPageWithLayout = () => {
+	const [playerAuthOpen, setPlayerAuthOpen] = useState(false);
 	const queryKey = useMemo(() => ["users", "tagged"], []);
 	const invalidateKeys = useMemo(() => [["users"]], []);
 
@@ -65,6 +73,10 @@ const ManageUsers: NextPageWithLayout = () => {
 				items,
 				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
 			};
+		},
+		fetchDetails: async (record) => {
+			const res = await get_user_details({ email: record.email });
+			return res?.status === 200 ? res.data?.data || null : null;
 		},
 		createItem: (values) => add_user_item(values),
 		editItem: (values, record) => update_user_item({ email: record.email, ...values }),
@@ -130,6 +142,30 @@ const ManageUsers: NextPageWithLayout = () => {
 			editFields={USER_EDIT_FIELDS}
 			columns={columns}
 			crud={crud}
+			customHeader={
+				<PageHeading
+					title="Manage List of Users"
+					count={crud.totalCount}
+					showCount={!crud.isLoading}
+					breadcrumb="... / Users / Manage Users"
+					actions={
+						<>
+							<Button variant="secondary" onClick={() => setPlayerAuthOpen(true)}>
+								Player Auth
+							</Button>
+							<Button variant="create" onClick={() => crud.setCreateOpen(true)}>
+								<WsIcon icon={Plus} /> Create User
+							</Button>
+						</>
+					}
+				/>
+			}
+			extraContent={
+				<PlayerAuthModal
+					open={playerAuthOpen}
+					onClose={() => setPlayerAuthOpen(false)}
+				/>
+			}
 		/>
 	);
 };

@@ -13,6 +13,7 @@ import AddGcategory from "@/globalCategory/addGcategory";
 import AddGcatValue from "@/globalCategory/addGcatValue";
 import { Toast } from "@/shared/toast";
 import { get_all_attribute_items } from "@/actions/attribute";
+import { view_global_category } from "@/actions/globalCategory";
 import {
 	edit_attribute_item,
 	soft_delete_attribute_item,
@@ -53,6 +54,18 @@ const GlobalCategories: NextPageWithLayout = () => {
 	const [moreList, setMoreList] = useState<AttributeRecord | null>(null);
 	const [openMoreListPop, setOpenMoreListPop] = useState(false);
 
+	const handleViewValues = async (record: AttributeRecord) => {
+		setMoreList(record);
+		setOpenMoreListPop(true);
+		const res = await view_global_category(
+			record.external_id,
+			record.game_xsolla_id || gameId || undefined
+		);
+		if (res?.status === 200 && res.data?.data) {
+			setMoreList(res.data.data);
+		}
+	};
+
 	const crud = useCrudModule<AttributeRecord>({
 		queryKey,
 		invalidateKeys,
@@ -66,6 +79,13 @@ const GlobalCategories: NextPageWithLayout = () => {
 				items,
 				pagination: extractPaginationMeta(res.data?.pagination, page, limit, items.length),
 			};
+		},
+		fetchDetails: async (record) => {
+			const res = await view_global_category(
+				record.external_id,
+				record.game_xsolla_id || gameId || undefined
+			);
+			return res?.status === 200 ? res.data?.data || null : null;
 		},
 		editItem: (values, record) =>
 			edit_attribute_item({ external_id: record.external_id, ...values }),
@@ -85,6 +105,23 @@ const GlobalCategories: NextPageWithLayout = () => {
 				id: "valuesCount",
 				header: "Values",
 				accessorFn: (row) => (row.values || []).length,
+				cell: ({ row }) => (
+					<button
+						type="button"
+						onClick={() => void handleViewValues(row.original)}
+						style={{
+							background: "none",
+							border: "none",
+							color: "#4f46e5",
+							cursor: "pointer",
+							fontWeight: 600,
+							padding: 0,
+							textDecoration: "underline",
+						}}
+					>
+						{(row.original.values || []).length} values
+					</button>
+				),
 			},
 			{
 				accessorKey: "createdAt",

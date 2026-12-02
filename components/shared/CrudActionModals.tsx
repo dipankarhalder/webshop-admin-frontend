@@ -69,6 +69,7 @@ export function RowActionButtons({
 export function ViewDetailsModal<TRecord extends object>({
 	title,
 	record,
+	loading = false,
 	onClose,
 }: ViewDetailsModalProps<TRecord>) {
 	if (!record) return null;
@@ -82,6 +83,11 @@ export function ViewDetailsModal<TRecord extends object>({
 			disableClose={false}
 			headingAlign="left"
 		>
+			{loading && (
+				<p style={{ margin: "0 0 8px", fontSize: "12px", color: "#6b7280" }}>
+					Refreshing details from server...
+				</p>
+			)}
 			<div className="crudDetailsList">
 				{entries.map(([key, value]) => (
 					<div key={key} className="crudDetailsRow">
